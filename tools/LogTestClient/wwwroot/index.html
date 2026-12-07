@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로그 서버 테스트</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main>
+  <header><span class="badge">LOCAL · C#</span><h1>로그 서버 테스트</h1><p>게임 로그 예제와 제한된 부하 테스트. 실제 인증·아이템·메일 기능을 실행하지 않습니다.</p></header>
+  <nav class="actions" aria-label="테스트 모드"><button id="singleTab" class="primary" aria-pressed="true">단건 / 예제</button><button id="loadTab" aria-pressed="false">부하 테스트</button></nav>
+  <section>
+    <h2>1. 연결 설정</h2>
+    <label for="target">로그 API 주소</label><input id="target" type="url" value="http://127.0.0.1:8093/v1/logs">
+    <label for="token">JWT Access Token <small>Bearer 접두어 없이 입력 · 브라우저에 저장하지 않음</small></label>
+    <textarea id="token" rows="3" spellcheck="false" placeholder="토큰 없이 보내면 인증 실패를 확인할 수 있습니다."></textarea>
+    <details><summary>개발용 JWT 발급</summary>
+      <p>로그 서버 JSON의 <code>jwt_secret</code>·발급자·대상으로 1시간 유효한 HS256 토큰을 발급합니다. JSON 수정 후 로그 서버를 재시작하고 토큰을 다시 발급하세요. 비밀키는 브라우저에 전달하지 않습니다.</p>
+      <div class="grid"><label>발급자 (iss)<input id="issuer" readonly></label><label>대상 (aud)<input id="audience" readonly></label><label>사용자 ID (sub)<input id="user" type="text" inputmode="numeric" value="42"></label></div>
+      <button id="mint" type="button">개발 토큰 발급</button>
+      <p id="keyMessage" role="status"></p>
+    </details>
+  </section>
+  <section class="singlePanel">
+    <h2>2. 요청 본문</h2>
+    <div class="grid"><label>로그 예제<select id="example"></select></label><label>인증 시험<select id="singleAuth"><option value="valid">입력한 JWT 사용</option><option value="missing">JWT 없이 전송 (401 예상)</option><option value="invalid">잘못된 JWT (401 예상)</option></select></label></div>
+    <div class="grid"><label>앱 ID<input id="game" type="number" min="1" max="2147483647" value="1"></label><label>이벤트 종류<input id="eventType" value="stage_clear" maxlength="64"></label><label>배치 이벤트 수<input id="count" type="number" min="1" max="100" value="1"></label></div>
+    <div class="actions"><button id="generate" type="button">새 ID로 본문 생성</button><label class="check"><input id="gzip" type="checkbox">gzip 압축</label></div>
+    <label for="body">전송 JSON <small>직접 수정 가능 · 재전송 버튼은 마지막 전송의 본문을 그대로 사용</small></label>
+    <textarea id="body" rows="15" spellcheck="false"></textarea>
+    <div class="actions"><button id="send" class="primary" type="button">현재 본문 전송</button><button id="resend" type="button" disabled>마지막 요청 재전송</button><button id="cancel" type="button" disabled>대기 취소</button></div>
+    <p id="message" role="status">전송 준비 완료</p>
+  </section>
+  <section class="singlePanel" aria-live="polite">
+    <h2>3. 응답 결과</h2>
+    <div class="stats"><div>상태<strong id="status">—</strong></div><div>응답 시간<strong id="elapsed">—</strong></div><div>본문 → 전송 크기<strong id="size">—</strong></div><div>Retry-After<strong id="retry">—</strong></div></div>
+    <p class="note">202는 MySQL 저장 또는 실패 파일 기록 완료를 뜻합니다. DB 저장 여부는 별도로 확인하세요. C# 서버가 전송하므로 H5 브라우저의 CORS 검사는 포함하지 않습니다.</p>
+    <pre id="response">아직 응답이 없습니다.</pre>
+    <h3>최근 전송 <small>최대 20건 · 토큰과 본문은 기록하지 않음</small></h3>
+    <div class="table"><table><thead><tr><th>시간</th><th>요청 ID</th><th>모드</th><th>상태</th><th>ms</th></tr></thead><tbody id="history"></tbody></table></div>
+  </section>
+  <section id="loadPanel" hidden>
+    <h2>1. 전송 목표</h2>
+    <p>얼마나 많은 로그를, 얼마나 오래 보낼지 정하세요. <strong>요청 1건에 로그 여러 개를 담을 수 있습니다.</strong></p>
+    <p class="note">위 연결 주소를 사용합니다. 유효 JWT는 선택한 서버 JSON으로 사용자별 발급하며 입력한 단건 JWT는 사용하지 않습니다. 실제 데이터가 저장되므로 테스트 대상인지 확인하세요.</p>
+    <div class="grid load-goals">
+      <label>전체 초당 요청 수<input id="loadRate" type="number"><small>모든 사용자의 합계입니다. 사용자당 속도가 아닙니다.</small></label>
+      <label>요청당 로그 개수<input id="loadEvents" type="number"><small>HTTP 요청 한 번에 묶어 보낼 이벤트 수입니다.</small></label>
+      <label>테스트 시간 (초)<input id="loadDuration" type="number"><small>신규 요청을 보내는 시간입니다. 종료 후 응답 대기는 별도입니다.</small></label>
+      <label>가상 사용자 수<input id="loadUsers" type="number"><small>순환해서 사용할 사용자 ID 수입니다. 전송 속도에 곱하지 않습니다.</small></label>
+    </div>
+    <div class="load-help" aria-live="polite">
+      <h3>전송 목표 미리 보기</h3>
+      <div class="stats load-goals"><div>목표 초당 로그 수<strong id="loadPlanRate">—</strong></div><div>설정 시간 기준 목표 총 로그 수<strong id="loadPlanTarget">—</strong></div></div>
+      <p id="loadPlanFormula"></p><p id="loadPlanWarning" class="plan-warning"></p>
+      <p class="note">목표값이지 저장 보장 수량이 아닙니다. 응답 지연·동시 요청 제한·오류 중지로 실제 전송량은 줄어들 수 있습니다.</p>
+    </div>
+    <h2>2. 보낼 데이터</h2>
+    <div class="grid load-goals">
+      <label>앱 ID<input id="loadGame" type="number" min="1" max="2147483647" value="1"></label>
+      <label>로그 예제<select id="loadExample"></select></label>
+    </div>
+    <details id="loadAdvanced"><summary>고급 설정 · 동시 요청 / 종료 조건 / 인증 / 압축</summary>
+      <p class="note">기본값과 입력 범위는 테스트 클라이언트의 appsettings.json에서 관리합니다. 아래 제한은 고급 설정을 접어도 적용됩니다.</p>
+      <div class="grid load-goals">
+        <label>동시 요청 상한<input id="loadConcurrency" type="number"><small>응답을 기다리는 요청의 최대 개수입니다. 꽉 차면 전송 기회를 건너뜁니다. 초당 요청 수와 다릅니다.</small></label>
+        <label>전체 요청 수 제한<input id="loadMax" type="number"><small>HTTP 요청 수 기준입니다. 시간보다 먼저 이 수에 도달하면 전송을 종료합니다.</small></label>
+        <label>종료 후 응답 대기 (초)<input id="loadDrain" type="number"><small>전송 종료 후 진행 중인 요청을 기다립니다. 초과하면 저장 여부는 미확인입니다.</small></label>
+        <label>연속 오류 중지 기준<input id="loadErrors" type="number"><small>이 횟수만큼 연속 실패하면 중지합니다. 429도 포함하며 202 응답 시 초기화됩니다.</small></label>
+        <label>인증 모드<select id="loadAuth"><option value="valid">사용자별 정상 JWT</option><option value="missing">JWT 없음 · 오류 테스트</option><option value="invalid">잘못된 JWT · 오류 테스트</option></select></label>
+      </div>
+      <label class="check"><input id="loadGzip" type="checkbox">요청 본문 gzip 압축</label>
+      <p class="note" id="loadLimitNote">appsettings.json의 부하 설정을 불러오는 중입니다.</p>
+      <div class="stats"><div>요청 수 제한 반영 HTTP 요청<strong id="loadPlanRequests">—</strong></div><div>요청 수 제한 반영 로그 수<strong id="loadPlanEvents">—</strong></div><div>사용자당 평균 목표 요청/초<strong id="loadPlanUserRate">—</strong></div><div>사용 가능한 사용자 ID 수<strong id="loadPlanUsers">—</strong></div></div>
+    </details>
+    <details><summary>계산 예시와 실제 수량이 줄어드는 이유</summary>
+      <p>사용자 1,000명, 전체 10요청/초, 30초, 최대 300요청, 요청당 7이벤트라면 명목상 300요청 · 2,100이벤트입니다. 이 경우 사용자 ID도 최대 300개까지만 사용합니다.</p>
+      <p>로그 30,000개를 목표로 한다면 예를 들어 전체 100요청/초 × 30초 × 요청당 10이벤트로 설정하고 최대 요청 수도 3,000 이상으로 올려야 합니다. 실제 DB 저장 수는 별도로 확인하세요.</p>
+      <p>동시 요청 제한은 초당 제한과 다릅니다. 예를 들어 응답이 약 1초 걸릴 때 동시 요청 상한이 2라면 초당 10요청 목표를 유지하기 어렵습니다. 생략한 전송은 나중에 몰아서 보내지 않습니다.</p>
+      <p>종료 조건은 시간 제한, 최대 요청 수 도달, 연속 오류 한도, 사용자 중지입니다. 시간 제한·중지는 신규 전송만 멈추며 이미 보낸 요청은 종료 유예 시간 동안 기다립니다. 유예 시간 후에도 응답이 없으면 종료 대기 초과로 별도 집계합니다.</p>
+    </details>
+    <div class="actions"><label class="check"><input id="loadConfirm" type="checkbox">테스트 대상과 저장 영향을 확인했습니다</label></div>
+    <div class="actions"><button id="loadStart" class="primary">부하 시작</button><button id="loadStop" disabled>중지</button><button id="loadDownload">결과 HTML 다운로드</button></div>
+    <p id="loadMessage" role="status"></p>
+    <p class="note">창을 닫아도 서버 측 작업은 제한 시간까지 계속될 수 있습니다. 신규 전송 종료 후 유예 시간만큼 전체 실행 시간이 길어질 수 있습니다. 유예 시간 초과로 취소된 요청도 서버에는 저장될 수 있습니다. 개별 HTTP 타임아웃은 유예 중에도 적용됩니다. 새 작업을 시작하면 이전 결과는 교체되므로 먼저 다운로드하세요.</p>
+    <h2>실시간 결과</h2>
+    <div class="stats"><div>실제 전송 / 목표 HTTP 요청·초<strong id="loadSentRate">—</strong></div></div>
+    <p class="note">실제 전송률은 전송 시작부터 신규 전송 종료까지의 시간 기준입니다. 아래 완료 요청/초는 준비·응답 대기 시간을 포함하므로 다를 수 있습니다. 짧은 타이머 지연은 제한된 구간 내에서 보충하며, 동시 요청 상한 또는 긴 발생기 지연으로 놓친 요청은 보충하지 않습니다.</p>
+    <p id="loadResultWarning" class="plan-warning" role="status"></p>
+    <p class="note">아래는 현재 또는 마지막 실행 결과입니다. 위 입력값을 바꿔도 이미 시작한 작업에는 적용되지 않으며 다음 시작부터 반영됩니다.</p>
+    <div class="stats"><div>완료 요청 / 202 수락 요청<strong id="loadCounts">—</strong></div><div>실제 완료 HTTP 요청 / 초<strong id="loadActual">—</strong></div><div>p95 / p99 응답 지연 (ms)<strong id="loadLatency">—</strong></div><div>응답 대기 요청 / 건너뛴 전송 기회<strong id="loadActive">—</strong></div></div>
+    <pre id="loadSummary">아직 실행하지 않았습니다.</pre>
+    <p class="note">완료 요청에는 오류·취소도 포함합니다. 건너뛴 전송 기회는 실제로 보내지 않은 횟수이며 HTTP 오류 건수가 아닙니다. 202는 DB 또는 스풀 보관이고 수락 이벤트 수는 DB 행 수가 아닙니다. 평균·p95·p99 지연은 실패·취소도 포함합니다. Metabase에서는 payload.test_run_id로 이 실행을 조회하세요.</p>
+  </section>
+</main><script src="/app.js"></script>
+</body></html>

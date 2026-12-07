@@ -1,0 +1,18 @@
+# 필요한 서버 소스와 로깅 설정만 빌드 컨텍스트에 포함합니다.
+**
+!Dockerfile
+!.dockerignore
+!src/
+!src/LogServerD/
+!src/LogServerD/**
+!log4net.config
+**/bin/**
+**/obj/**
+**/appsettings*.json
+**/*.pfx
+**/*.pem
+**/*.key
+**/.env
+**/.env.*
+**/logs/**
+**/spool/**

@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LogServerD · 설치·개발·운영 절차</title>
+<style>
+:root{color-scheme:light;--ink:#1e293b;--muted:#52637b;--line:#dbe3ef;--accent:#175bc0}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f5f7fb;color:var(--ink);font:16px/1.8 system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif}a{color:var(--accent);text-underline-offset:3px}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ea9700;outline-offset:3px}.layout{display:grid;grid-template-columns:285px minmax(0,1fr);max-width:1600px;margin:auto}aside{position:sticky;top:0;height:100vh;overflow:auto;padding:26px 22px;border-right:1px solid var(--line);background:#fff}.brand{font-weight:800;font-size:23px;color:#163768}.tagline{color:var(--muted);font-size:13px;margin-bottom:20px}nav a{display:block;text-decoration:none;padding:5px 10px;border-radius:5px;font-size:13px;line-height:1.6}nav a:hover{background:#edf3fd}nav a.major{font-weight:750;margin-top:15px;color:#123b79}nav a.minor{padding-left:20px;color:var(--muted)}main{min-width:0;padding:40px clamp(20px,4vw,68px) 70px}.hero{padding:28px 32px;background:#133966;color:white;border-radius:14px;margin-bottom:28px}.hero h1{font-size:30px;margin:4px 0 12px;color:white;border:0}.hero p{margin:8px 0;color:#e0ebfb}.eyebrow{font-size:12px;letter-spacing:2px;color:#a9d1ff}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.toolbar button,.toolbar a{background:#fff;color:#123b79;border:0;border-radius:6px;padding:7px 14px;font-size:14px;text-decoration:none}.notice{border-left:4px solid #3681d7;background:#eaf2ff;padding:14px 18px;margin:22px 0}article{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,40px);margin:24px 0}.section-label{color:var(--accent);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1px}h1{font-size:27px;line-height:1.4;margin:12px 0 26px}h2{font-size:22px;border-bottom:1px solid var(--line);padding-bottom:10px;margin:40px 0 18px}h3{font-size:18px;margin-top:30px}p{overflow-wrap:anywhere}li{margin:6px 0;overflow-wrap:anywhere}strong{font-weight:750}code{font-family:Consolas,'Liberation Mono',monospace;font-size:.9em;background:#eef2f7;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.code-block{margin:18px 0;border:1px solid #273e5c;border-radius:8px;overflow:hidden;background:#142337;color:#e3efff}.code-bar{display:flex;justify-content:space-between;align-items:center;background:#1c304a;padding:7px 13px;font-size:12px}.copy{font-size:12px;padding:3px 12px;border:1px solid #7691b4;background:transparent;color:#fff;border-radius:4px}pre{margin:0;padding:18px;overflow-x:auto;line-height:1.6;font-size:14px;tab-size:4}pre code{padding:0;background:none;border:0;color:inherit;white-space:pre;overflow-wrap:normal}.table-wrap{overflow-x:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:11px 13px;border:1px solid var(--line);min-width:100px;overflow-wrap:anywhere}th{background:#edf3fb;color:#203c62}tr:nth-child(even) td{background:#fafbfd}blockquote{margin:20px 0;padding:12px 18px;border-left:4px solid #83a7d5;background:#f0f5fc}.source-path{font-size:13px;color:var(--muted)}.check-item{list-style:none}.check-item span{color:#56779d}footer{color:var(--muted);font-size:13px}.status{font-size:13px;min-height:24px}#menu{display:none}
+@media(max-width:850px){.layout{display:block}aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:none;max-height:55vh;overflow:auto}nav.open{display:block}#menu{display:block;padding:6px 16px;border:1px solid var(--line);border-radius:6px;background:white}main{padding:20px 12px}.hero{padding:24px}h1,.hero h1{font-size:25px}article{padding:20px 16px}th,td{padding:9px}}
+@media print{body{background:white;font-size:10pt}.layout{display:block}aside,.toolbar,.copy,.status{display:none}main{padding:0}.hero{background:white;color:black;padding:0}.hero h1,.hero p,.eyebrow{color:black}article{border:0;padding:0;break-before:page}h1,h2,h3{break-after:avoid}.code-block{background:#f6f6f6;color:black;border-color:#ccc;break-inside:avoid}.code-bar{background:#eee;color:black}pre,pre code{white-space:pre-wrap;overflow-wrap:anywhere}.table-wrap{overflow:visible}table{font-size:9pt}a{color:inherit}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><div class="layout"><aside><div class="brand">LogServerD</div><div class="tagline">설치 · 개발 · 운영</div><button id="menu" aria-expanded="false" aria-controls="toc">목차 열기 / 닫기</button><nav id="toc" aria-label="문서 목차"><a class="major" href="#guide">로그서버 안내</a><a class="major" href="#guide-section-1">1. 서버 개요</a><a class="major" href="#guide-section-2">2. 설치·실행</a><a class="minor" href="#guide-h4">2.1 준비</a><a class="minor" href="#guide-h5">2.2 Ubuntu에서 실행</a><a class="minor" href="#guide-h6">2.3 Windows 참고</a><a class="minor" href="#guide-h7">2.4 Docker로 서버 실행 (로컬 개발·테스트)</a><a class="major" href="#guide-section-3">3. 설정</a><a class="minor" href="#guide-h14">3.1 선택 규칙</a><a class="minor" href="#guide-h15">3.2 설정 작성 예시</a><a class="minor" href="#guide-h16">3.3 비밀값과 경로</a><a class="minor" href="#guide-h17">3.4 제한값 해석</a><a class="minor" href="#guide-h18">3.5 DB 장애 정책과 지연 감지</a><a class="minor" href="#guide-h19">3.6 HTTP·HTTPS 설정</a><a class="minor" href="#guide-h20">3.7 서버 운영 로그 설정</a><a class="major" href="#guide-section-4">4. 클라이언트 연동</a><a class="minor" href="#guide-h22">4.1 JWT 인증</a><a class="minor" href="#guide-h23">4.2 요청</a><a class="minor" href="#guide-h24">4.3 성공 응답</a><a class="minor" href="#guide-h25">4.4 실패와 재전송</a><a class="minor" href="#guide-h26">4.5 비로그인 익명 로그</a><a class="major" href="#guide-section-5">5. 테스트·조회</a><a class="minor" href="#guide-h28">5.1 웹 테스트 도구</a><a class="minor" href="#guide-h29">5.2 부하 테스트</a><a class="minor" href="#guide-h30">5.3 DB와 Metabase</a><a class="minor" href="#guide-h31">5.4 Metabase 간단 실행·게임 DB 연결</a><a class="minor" href="#guide-h35">5.5 게임 운영 통계 예제</a><a class="minor" href="#guide-h42">5.6 Metabase 지속 운영 설정 (선택)</a><a class="major" href="#guide-section-6">6. 배포·운영</a><a class="minor" href="#guide-h47">6.1 빌드 산출물 준비</a><a class="minor" href="#guide-h48">6.2 systemd 서비스 예시</a><a class="minor" href="#guide-h49">6.3 HTTPS·ALB</a><a class="minor" href="#guide-h50">6.4 상태 확인과 알림</a><a class="minor" href="#guide-h51">6.5 운영 로그와 스풀</a><a class="minor" href="#guide-h52">6.6 장애 대응·서버 교체</a><a class="minor" href="#guide-h57">6.7 서비스 전 확인</a></nav></aside><main><header class="hero"><div class="eyebrow">LOGSERVERD GUIDE</div><h1>설치·개발·운영 절차</h1><p>C# 로그 서버의 설정부터 연동, 배포, 장애 대응까지.</p><p>단일 HTML · 오프라인 열람 · Markdown 원본 기반</p><div class="toolbar"><a href="#guide-section-2">설치·실행</a><a href="#guide-section-4">클라이언트 연동</a><a href="#guide-section-5">테스트·조회</a><a href="#guide-section-6">배포·운영</a><button id="print" type="button">인쇄 / PDF 저장</button></div></header><div class="notice">Ubuntu 실행을 기본으로 설명하며 Windows 명령은 별도 참고로 제공합니다. 필요한 절은 왼쪽 목차에서 바로 찾을 수 있습니다. 본문과 SQL 예제는 오프라인으로 읽을 수 있고, 외부 공식 자료 링크는 인터넷 연결이 필요합니다.</div><div id="status" class="status" role="status" aria-live="polite"></div><article aria-label="설치·개발·운영 절차"><div class="section-label">설치·개발·운영 절차</div><h1 id="guide">로그서버 안내</h1>
+<p>설치·개발·운영 절차 · 기준일: 2026-09-22</p>
+<p>Ubuntu를 기본 예시로 설명하고 Windows 명령은 별도 참고로 제공합니다. 경로·주소·계정은 실제 환경에 맞게 바꾸세요.</p>
+<h2 id="guide-section-1">1. 서버 개요</h2>
+<p>LogServerD는 게임 이벤트를 받아 저장하는 C# / ASP.NET Core .NET 10 서버입니다. DB 접근은 Dapper + MySqlConnector이며 개발은 MySQL, 운영 대상은 Aurora MySQL입니다. 로그인·결제·아이템 지급 자체를 수행하지 않습니다.</p>
+<div class="code-block"><div class="code-bar"><span>text</span><button type="button" class="copy" data-code="code-1">복사</button></div><pre tabindex="0"><code id="code-1">클라이언트 → HTTPS / ALB → 로그 서버
+  → 수신 가능 상태 확인 → 처리 슬롯 확보
+  → JWT · 요청 속도 · 본문 검증 → Channel 저장 큐
+  → 배치 워커 → MySQL
+                 └ DB 실패 → 정책에 따라 스풀 보관 또는 오류 응답</code></pre></div>
+<ul><li><strong>202</strong>: DB 저장 또는 영속 스풀 파일 보관 완료입니다. 즉시 DB에서 조회되지 않을 수 있습니다.</li><li><strong>스풀(spool)</strong>: DB에 반영하지 못한 게임 로그의 복구용 원본입니다. 서버 자체의 오류를 남기는 운영 로그와 다릅니다.</li><li>큐에 들어간 작업은 클라이언트 연결이 끊겨도 저장을 계속합니다. 응답 유실·DB 결과 불명확·재전송에 따른 중복은 허용합니다.</li><li>프로세스 강제 종료·메모리 고갈·영속 디스크 유실까지 무손실을 보장하지 않습니다. 저장 중 파일 IO가 영구 정지하면 수신을 제한할 수 있지만 안전한 강제 복구는 보장하지 않습니다.</li><li>클라이언트 로그는 조작될 수 있으므로 재화·결제의 확정 원장으로 사용하지 않습니다.</li><li>로그인 전 로그는 JWT 없이 <code>POST /v1/logs/anonymous</code>로 받습니다. 별도 테이블(game_event_log_anon)·슬롯·큐·워커·스풀을 쓰며 로그인 로그와 섞지 않습니다(<a href="#guide-section-4">4.5절</a>).</li></ul>
+<p>처리 제한은 <a href="#guide-section-3">설정</a>, 요청 규격은 <a href="#guide-section-4">클라이언트 연동</a>, 스풀 복구는 <a href="#guide-section-6">배포·운영</a>에서 설명합니다.</p>
+<h2 id="guide-section-2">2. 설치·실행</h2>
+<p>직접 실행은 2.1~2.3, Docker 실행은 <strong>2.4 Docker로 서버 실행</strong>을 따릅니다. 로그 서버만 Docker로 실행할 때는 호스트의 .NET SDK/런타임이 필요하지 않습니다. 5.1절의 웹 테스트 도구를 소스로 실행할 컴퓨터에는 .NET 10 SDK가 필요합니다.</p>
+<p>최초 확인 순서: 실행 방식 선택 → 설정 JSON 작성 → 서버 시작 → healthz/readyz 확인 → 5.1절에서 같은 설정으로 테스트 토큰 발급 → 로그 한 건 전송 → 5.3절에서 requestId로 DB 조회. Metabase는 단건 저장 확인 이후 선택적으로 설치합니다.</p>
+<h3 id="guide-h4">2.1 준비</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">용도</th><th scope="col">필요한 구성</th></tr></thead><tbody><tr><td>소스 개발·빌드</td><td>.NET 10 SDK, 프로젝트 소스</td></tr><tr><td>배포 파일 실행</td><td>ASP.NET Core Runtime 10, publish 전체 파일</td></tr><tr><td>로그 저장</td><td>연결 가능한 MySQL 또는 Aurora MySQL, 전용 DB 계정</td></tr><tr><td>파일 저장</td><td>스풀과 운영 로그 폴더의 쓰기 권한</td></tr></tbody></table></div>
+<p>Ubuntu 24.04의 SDK 설치 예시입니다. 다른 버전이거나 기존 패키지 저장소를 사용 중이면 <a href="https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install" target="_blank" rel="noopener noreferrer">Microsoft Ubuntu 설치 안내 ↗</a>를 먼저 확인하세요.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-2">복사</button></div><pre tabindex="0"><code id="code-2">sudo apt-get update
+sudo apt-get install -y dotnet-sdk-10.0
+dotnet --list-sdks
+dotnet --list-runtimes</code></pre></div>
+<p>실행 전용 머신은 SDK 대신 aspnetcore-runtime-10.0을 설치합니다. SDK에는 해당 런타임이 포함됩니다. DB 서버는 별도로 준비해야 하며 로그 서버 실행이 MySQL 자체를 설치하지는 않습니다.</p>
+<p>DB/테이블이 없으면 로그 서버가 생성합니다. 초기 생성에는 CREATE 권한, 기존 테이블 사용에는 SELECT/INSERT 및 연결·메타데이터 조회 권한이 필요합니다. 운영 root 계정 사용은 피하세요. 기존 테이블은 자동 마이그레이션하지 않습니다.</p>
+<h3 id="guide-h5">2.2 Ubuntu에서 실행</h3>
+<p>소스가 /home/ubuntu/LogServerD에 있다고 가정합니다. 실제 압축 해제 경로에 맞게 변경하고 LogServerD.sln이 있는 폴더에서 실행합니다.</p>
+<ol start="1"><li><a href="#guide-section-3">설정</a>의 JSON 예시로 프로젝트 루트에 appsettings.json을 만듭니다.</li><li>DB 접속 정보와 JWT 키를 입력합니다. 개발 키는 무작위 32바이트 이상으로 준비하고 실제 게임의 발급 서버와 일치시킵니다. 테스트는 운영 DB/키와 분리합니다.</li><li>다음 명령으로 빌드하고 실행합니다.</li></ol>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-3">복사</button></div><pre tabindex="0"><code id="code-3">cd /home/ubuntu/LogServerD
+dotnet build LogServerD.sln -c Release
+dotnet run --project src/LogServerD -- --config /home/ubuntu/LogServerD/appsettings.json</code></pre></div>
+<p>서버 시작에는 DB 연결과 스풀 준비가 필요합니다. spool 정책도 DB 없이 새 프로세스를 기동하는 기능은 아닙니다. 시작 오류가 나오면 다음 단계로 넘어가지 말고 <a href="#guide-section-6">장애 대응</a>에서 원인을 확인하세요.</p>
+<p>실행 터미널은 유지하고 다른 터미널에서 확인합니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-4">복사</button></div><pre tabindex="0"><code id="code-4">curl --fail http://127.0.0.1:8093/healthz
+curl --fail http://127.0.0.1:8093/readyz</code></pre></div>
+<p>둘 다 정상 응답한 뒤 <a href="#guide-section-5">테스트·조회</a>에서 실제 로그 저장을 확인합니다. 주소의 127.0.0.1은 명령을 실행하는 컴퓨터 자신이며 포트는 선택한 설정과 일치해야 합니다.</p>
+<p>종료는 Ctrl+C로 요청하고 명령 프롬프트가 돌아올 때까지 기다립니다. 저장 정리 중에는 창을 강제로 닫지 않습니다. 상시 서비스 실행은 <a href="#guide-section-6">배포·운영</a>의 systemd를 사용합니다.</p>
+<h3 id="guide-h6">2.3 Windows 참고</h3>
+<p>소스가 C:\LogServerD에 있을 때 PowerShell에서 실행합니다. 설치 구성·설정·확인 기준은 Ubuntu와 같습니다.</p>
+<div class="code-block"><div class="code-bar"><span>powershell</span><button type="button" class="copy" data-code="code-5">복사</button></div><pre tabindex="0"><code id="code-5">cd C:\LogServerD
+dotnet build LogServerD.sln -c Release
+dotnet run --project src\LogServerD -- --config C:\LogServerD\appsettings.json</code></pre></div>
+<p>DLL 배포 파일만 있다면 dotnet run 대신 다음을 사용합니다.</p>
+<div class="code-block"><div class="code-bar"><span>powershell</span><button type="button" class="copy" data-code="code-6">복사</button></div><pre tabindex="0"><code id="code-6">dotnet .\publish\LogServerD.dll --config C:\LogServerD\appsettings.json</code></pre></div>
+<p>같은 포트로 소스 실행과 DLL 실행을 동시에 하지 않습니다.</p>
+<h3 id="guide-h7">2.4 Docker로 서버 실행 (로컬 개발·테스트)</h3>
+<p>이 예제는 <strong>WSL(Ubuntu)에 Docker Engine과 Compose가 설치되어 있고, Docker 데몬이 실행 중이며 현재 사용자에게 Docker 명령 실행 권한이 있는 상태</strong>를 가정합니다. 설치 과정은 다루지 않습니다. Windows의 <strong>C:\LogServerD</strong>는 WSL에서 <strong>/mnt/c/LogServerD</strong>입니다. 서비스 배포 예제가 아니며 실제 서비스 구성은 프로젝트에서 결정합니다. 호스트 .NET 런타임은 필요하지 않습니다.</p>
+<p>이 Compose는 로그 서버를 실행하며, MySQL은 별도로 준비합니다.
+예제를 실행하면 설정에 지정된 DB에 실제 로그가 쌓이므로 테스트 DB인지 확인하세요.</p>
+<h4 id="guide-h8">최초 준비</h4>
+<p>WSL Ubuntu 터미널에서 실행합니다. 기존에 8093 포트로 실행 중인 로그 서버가 있다면 Ctrl+C 등으로 정상 종료한 후 진행합니다.</p>
+<p>전달받은 프로젝트 루트에 Dockerfile, .dockerignore, compose.local.yaml, log4net.config, src/LogServerD 폴더가 필요합니다. 웹 테스트에는 tools/LogTestClient 폴더도 필요합니다. 설정 JSON은 배포 대상 환경의 값으로 직접 작성하며 다른 환경의 비밀번호·JWT 비밀키를 그대로 사용하지 않습니다.</p>
+<p>데이터 폴더가 없다면 WSL의 Linux 홈 폴더 아래에 다음처럼 준비할 수 있습니다. 이 명령은 새 경로 준비용이며, 미처리 스풀이 있는 서버의 저장 위치를 임의로 바꾸면 안 됩니다. root가 아닌 일반 사용자 터미널에서 실행하세요.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-7">복사</button></div><pre tabindex="0"><code id="code-7">export SPOOL_DIR=&quot;$HOME/logserver-data/spool&quot;
+export LOG_DIR=&quot;$HOME/logserver-data/logs&quot;
+mkdir -p &quot;$SPOOL_DIR&quot; &quot;$LOG_DIR&quot;
+chmod 700 &quot;$SPOOL_DIR&quot; &quot;$LOG_DIR&quot;
+export USER_ID=$(id -u)
+export GROUP_ID=$(id -g)</code></pre></div>
+<p>이미 폴더가 준비되어 있다면 위 명령 대신 해당 폴더의 절대 경로와 소유자 UID/GID를 사용합니다. 아래 확인부터 시작하며, 새 터미널에서도 같은 값을 사용하려면 Compose 폴더의 .env에 실제 숫자와 절대 경로를 기록하세요. .env에는 셸 명령이나 $HOME 대신 확정된 값을 넣습니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-8">복사</button></div><pre tabindex="0"><code id="code-8">cd /mnt/c/LogServerD
+docker version
+docker compose version
+# SPOOL_DIR/LOG_DIR와 필요한 UID/GID를 준비한 같은 터미널에서 확인합니다.
+test -d &quot;$SPOOL_DIR&quot; &amp;&amp; test -d &quot;$LOG_DIR&quot;
+stat -c &#39;%u:%g %a %n&#39; &quot;$SPOOL_DIR&quot; &quot;$LOG_DIR&quot;</code></pre></div>
+<p>폴더가 없다는 오류가 나오거나 UID/GID가 실행 사용자와 다르면 다음 단계로 진행하지 말고 경로·소유권부터 확인하세요.</p>
+<p>Compose는 <strong>appsettings.docker.json을 /config/appsettings.json에 읽기 전용으로 연결</strong>합니다. 아래 항목은 appsettings.docker.json에서 설정합니다.</p>
+<p>파일이 없으면 프로젝트 루트에 다음 최소 JSON을 저장하고 DB 접속 정보와 JWT 3개 값을 실제 테스트 환경 값으로 바꾸세요. 기본 제한값은 코드 기본값을 사용합니다. host.docker.internal은 같은 Docker 호스트에 게시한 MySQL에 연결하는 예시입니다. 원격 DB는 실제 주소, 같은 Docker 네트워크의 DB는 서비스 이름을 사용합니다. 게시 포트가 3306:3306이면 이 예시의 port는 3307입니다.</p>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-9">복사</button></div><pre tabindex="0"><code id="code-9">{
+  &quot;mysql&quot;: {
+    &quot;host&quot;: &quot;host.docker.internal&quot;,
+    &quot;port&quot;: 3306,
+    &quot;user&quot;: &quot;log_writer&quot;,
+    &quot;password&quot;: &quot;REPLACE_WITH_DB_PASSWORD&quot;,
+    &quot;database&quot;: &quot;game_logs&quot;,
+    &quot;tls&quot;: false
+  },
+  &quot;spool_dir&quot;: &quot;./spool&quot;,
+  &quot;jwt_secret&quot;: &quot;REPLACE_WITH_RANDOM_SECRET_AT_LEAST_32_BYTES&quot;,
+  &quot;jwt_issuer&quot;: &quot;game-api&quot;,
+  &quot;jwt_audience&quot;: &quot;game-log&quot;,
+  &quot;Kestrel&quot;: {
+    &quot;Endpoints&quot;: {
+      &quot;Http&quot;: { &quot;Url&quot;: &quot;http://*:8093&quot;, &quot;Protocols&quot;: &quot;Http1&quot; }
+    }
+  }
+}</code></pre></div>
+<p>REPLACE_WITH_*는 사용할 비밀번호나 키가 아닙니다. jwt_secret은 API 서버와 일치하는 무작위 비밀키로 바꿉니다. DB 계정은 미리 준비해야 하며 서버가 DB 계정을 생성하지는 않습니다. 이 예시는 로컬 HTTP 테스트용입니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">항목</th><th scope="col">연결한 JSON에서 확인할 값</th></tr></thead><tbody><tr><td>DB 계정·비밀번호·DB 이름</td><td>연결한 JSON의 mysql 항목에 대상 DB 정보 설정</td></tr><tr><td>DB 주소</td><td>컨테이너에서 접근 가능한 MySQL IP 또는 DNS 이름</td></tr><tr><td>JWT 3개 설정</td><td>API 서버와 동일한 jwt_secret·jwt_issuer·jwt_audience</td></tr><tr><td>서버 주소</td><td>Kestrel.Endpoints.Http.Url을 http://*:8081로 설정</td></tr><tr><td>spool_dir</td><td>./spool (아래 Compose 마운트 기준)</td></tr><tr><td>스풀·운영 로그</td><td>SPOOL_DIR·LOG_DIR의 호스트 폴더에 보관</td></tr></tbody></table></div>
+<p>호스트의 환경 변수는 컨테이너에 자동 전달되지 않으므로 JSON에 개발용 DB/JWT 설정이 필요합니다. DB 접속 실패 시 MySQL 실행 상태·바인딩·계정 접속 허용·방화벽을 확인하고, DB를 인터넷 전체에 공개하지 마세요.</p>
+<p><strong>로컬 Docker 테스트는 HTTP만 사용합니다.</strong> appsettings.docker.json의 Kestrel 섹션을 다음과 같이 설정합니다. mysql·JWT·spool_dir는 같은 JSON의 별도 항목입니다.</p>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-10">복사</button></div><pre tabindex="0"><code id="code-10">&quot;Kestrel&quot;: {
+  &quot;Endpoints&quot;: {
+    &quot;Http&quot;: {
+      &quot;Url&quot;: &quot;http://*:8093&quot;,
+      &quot;Protocols&quot;: &quot;Http1&quot;
+    }
+  }
+}</code></pre></div>
+<p>위 코드는 JSON 객체 안에 넣는 섹션입니다. 앞뒤 항목 사이의 쉼표도 확인하세요. HTTP 전용 설정에는 Https 엔드포인트를 넣지 않습니다.</p>
+<p>시작 로그에 <code>Unable to configure HTTPS endpoint</code>와 <code>No server certificate was specified</code>가 나오면, HTTPS 엔드포인트는 설정되어 있으나 컨테이너가 사용할 인증서가 없다는 뜻입니다. Windows의 개발 인증서는 컨테이너에 자동 전달되지 않으며, 호스트에서 dotnet dev-certs https를 실행하는 것만으로 해결되지 않습니다.</p>
+<p>최초 실행은 아래 &#39;빌드·실행·확인&#39;에서 진행합니다. 실행한 뒤 설정을 바꾼 경우에는 &#39;종료와 다시 빌드&#39; 절차를 따릅니다. 설정 변경만으로는 이미지 재빌드가 필요하지 않지만 서버 재생성이 필요합니다.</p>
+<p>컨테이너가 직접 HTTPS를 제공해야 한다면 인증서 파일 마운트·컨테이너 내부 인증서 경로·포트 게시를 별도로 구성합니다(3절 참고). Compose 예제는 8081만 게시합니다. 서비스에서 ALB가 HTTPS를 종료하고 내부 연결은 HTTP로 구성한다면 서버에는 이 HTTP 설정을 사용할 수 있습니다. ALB 접근용 포트와 보안 그룹은 별도로 설정합니다.</p>
+<p>컨테이너의 127.0.0.1/localhost는 컨테이너 자신이므로 호스트 MySQL 주소로 사용할 수 없습니다. Windows에서 MySQL을 실행한다면 컨테이너에서 접근 가능한 Windows 호스트 주소를 입력합니다. 원격 DB라면 해당 DB 주소를 사용합니다.</p>
+<p>호스트 폴더가 준비되어 있다는 전제입니다. Compose의 user는 <code>${USER_ID:-1000}:${GROUP_ID:-1000}</code>이며, 변수를 생략하거나 빈 값으로 두면 각각 1000을 사용합니다. 폴더를 생성하거나 소유권을 자동 변경하지 않습니다. 호스트 데이터 폴더 소유자가 1000:1000이면 USER_ID/GROUP_ID를 따로 지정할 필요가 없습니다. 셸 환경 변수나 .env에 값이 있으면 그 값으로 실행하므로 확인하세요.</p>
+<p>소유자가 다르면 Compose 폴더의 .env 또는 환경 변수로 실제 숫자 UID/GID를 지정합니다. root(0)는 사용하지 않습니다. 예를 들어 로그인 사용자가 데이터 폴더 소유자라면 다음을 실행합니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-11">복사</button></div><pre tabindex="0"><code id="code-11">export USER_ID=$(id -u)
+export GROUP_ID=$(id -g)</code></pre></div>
+<p>SPOOL_DIR/LOG_DIR 절대 경로도 .env에 기록할 수 있습니다. 모든 실행·종료·업데이트 명령에 동일한 사용자와 데이터 경로 설정을 사용하세요.</p>
+<p>스풀 루트와 pending/corrupt/blocked 하위 폴더는 실행 UID가 소유해야 합니다. 서버가 0700으로 권한을 제한하므로 그룹 쓰기 권한만으로는 충분하지 않습니다. 저장 파일에도 해당 사용자의 읽기·쓰기 권한이 필요합니다. 로그 폴더는 쓰기 가능해야 하며 설정 JSON은 읽기 가능해야 합니다. 권한이 맞지 않으면 호스트에서 준비한 후 실행합니다. create_host_path=false이므로 데이터 폴더가 없으면 자동 생성하지 않고 오류를 냅니다.</p>
+<p>WSL에서는 데이터 폴더를 /mnt/c 같은 Windows 공유 경로가 아닌 Linux 파일시스템에 준비하세요. 프로젝트와 설정 JSON은 /mnt/c/LogServerD에 두어도 됩니다. 서버의 chmod·fsync 검사는 유지합니다. rootless Docker나 사용자 네임스페이스 환경은 ID 매핑을 별도로 확인해야 합니다.</p>
+<p>미처리 스풀이 있는 볼륨은 복구를 완료하기 전 삭제하지 않습니다. 저장소 교체 시에는 서버를 정상 종료하고 전체 스풀을 보존한 뒤 후속 서버 하나에서 복구합니다.</p>
+<p>권한 오류는 <code>docker compose -f compose.local.yaml logs logserver</code>와 호스트의 stat 결과를 대조합니다. 실행 중인 서버의 데이터 폴더 권한을 변경하지 말고 먼저 정상 종료하세요.</p>
+<h4 id="guide-h9">빌드·실행·확인</h4>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-12">복사</button></div><pre tabindex="0"><code id="code-12">cd /mnt/c/LogServerD
+docker compose -f compose.local.yaml config --quiet
+docker compose -f compose.local.yaml up -d --build
+docker compose -f compose.local.yaml ps
+docker compose -f compose.local.yaml logs --tail 100 logserver
+curl -fsS http://localhost:8093/healthz
+curl -fsS http://localhost:8093/readyz</code></pre></div>
+<p>compose.local.yaml은 파일 위치 기준 상대 경로를 사용합니다. 파일명 자동 검색에 의존하지 않고 항상 -f compose.local.yaml을 붙입니다. WSL에서 localhost 접근이 실패하면 docker compose ps와 logs로 컨테이너 실행 상태·포트 게시·시작 오류를 확인하세요. WSL에서는 정상인데 Windows 테스트 클라이언트에서 접속하지 못하면 WSL 네트워크·localhost 전달·방화벽 설정을 확인하세요.</p>
+<p>웹 테스트 클라이언트는 PC에서 실행하고, 대상은 <strong>http://127.0.0.1:8093/v1/logs</strong>로 사용합니다. 테스트 화면 자체의 주소는 http://127.0.0.1:8083 입니다. healthz 응답만으로 DB 저장이 확인되는 것은 아니므로 5절의 단건 전송도 확인하세요.</p>
+<h4 id="guide-h10">파일 위치</h4>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">호스트 경로</th><th scope="col">컨테이너 경로·용도</th></tr></thead><tbody><tr><td>C:\LogServerD\appsettings.docker.json</td><td>/config/appsettings.json에 읽기 전용 연결</td></tr><tr><td>SPOOL_DIR (생략 시 Compose 폴더의 ./spool)</td><td>/config/spool: 미처리 로그 및 복구 파일</td></tr><tr><td>LOG_DIR (생략 시 Compose 폴더의 ./logs)</td><td>/data/logs: 서버 운영 로그</td></tr></tbody></table></div>
+<p>spool_dir=./spool은 설정 파일 위치 기준 /config/spool입니다. 운영 로그는 작업 디렉터리 기준 /data/logs에 기록됩니다. 각각 지정한 호스트 폴더에 보존합니다. spool_dir를 바꾸면 Compose의 스풀 target도 맞춰야 합니다. 호스트 경로는 서버 인스턴스별로 분리하고 Docker 외의 서버 프로세스와 같은 스풀을 동시에 사용하지 않습니다.</p>
+<p>컨테이너를 삭제·재생성해도 호스트 데이터 폴더는 남습니다. 폴더 연결은 백업이 아니며 호스트 폴더나 저장 디스크를 삭제하면 데이터가 유실됩니다. EC2에서는 데이터 폴더가 저장되는 EBS의 종료 시 삭제 설정, 디스크 여유 공간, 백업과 서버 교체 시 복원 절차를 관리하세요. 데이터는 다른 EC2로 자동 이전되지 않습니다.</p>
+<p>단일 EC2 서비스에도 이 저장 방식을 사용할 수 있지만 현재 compose.local.yaml은 로컬용입니다. 서비스 적용 시 restart 정책, ALB에서 접근 가능한 포트 바인딩·보안 그룹·HTTPS, EBS 보존을 따로 설정하고 검증하세요. 현재 예제의 localhost 포트 바인딩과 restart: &quot;no&quot;는 그대로 운영용으로 간주하지 않습니다.</p>
+<p>장애 복구 검증 절차와 확인 기준은 아래 검증 현황을 참고하세요. 202 수신만으로 DB 저장 완료라고 판단하지 않습니다.</p>
+<h4 id="guide-h11">종료와 다시 빌드</h4>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-13">복사</button></div><pre tabindex="0"><code id="code-13">docker compose -f compose.local.yaml stop logserver</code></pre></div>
+<p>일반 종료는 최대 5분 후 강제 종료될 수 있습니다. 저장 정리가 끝날 때까지 기다려야 한다면 다음을 사용하고 별도 터미널에서 로그를 확인하세요. <a href="https://docs.docker.com/reference/cli/docker/container/stop/" target="_blank" rel="noopener noreferrer">Docker 종료 대기 ↗</a></p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-14">복사</button></div><pre tabindex="0"><code id="code-14">local_log_container=$(docker compose -f compose.local.yaml ps -q logserver)
+if [ -n &quot;$local_log_container&quot; ]; then
+    docker stop --timeout -1 &quot;$local_log_container&quot;
+fi</code></pre></div>
+<p>업데이트할 때는 이전 소스/이미지 버전과 설정 백업을 확보하고, 위 방법으로 서버를 정상 종료한 후 다음 명령을 실행합니다. 설정 파일의 비밀값은 소스 저장소에 올리지 마세요.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-15">복사</button></div><pre tabindex="0"><code id="code-15">docker compose -f compose.local.yaml up -d --build --force-recreate
+docker compose -f compose.local.yaml ps -a
+docker compose -f compose.local.yaml logs --tail 100 logserver
+curl -fsS http://localhost:8093/healthz
+curl -fsS http://localhost:8093/readyz</code></pre></div>
+<p>logserver가 실행 상태인지 확인하고 단건 요청의 event_id를 DB에서 조회해 저장도 확인하세요. 동일한 호스트 데이터 경로와 UID/GID를 사용합니다. 데이터 폴더를 삭제하고 새로 만드는 방식으로 업데이트하지 않습니다. appsettings.docker.json만 바꿨다면 --build는 생략할 수 있습니다. 예제의 restart: &quot;no&quot;는 자동 재시작하지 않는 로컬 설정입니다.</p>
+<h4 id="guide-h12">검증 현황과 인수 확인</h4>
+<p>2026-09-21 기준, 개발자가 자신의 WSL에서 Docker 실행 후 정상 동작을 확인했습니다. 아래에서 확인되지 않은 항목은 완료로 간주하지 않습니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">항목</th><th scope="col">확인 상태</th></tr></thead><tbody><tr><td>WSL Docker 실행·기본 동작</td><td>개발자 환경에서 기본 UID/GID 1000:1000으로 정상 동작 확인. 배포 환경의 폴더 권한은 별도 확인</td></tr><tr><td>DB 장애 중 스풀 저장·DB 복구 후 재저장</td><td>별도 확인 필요</td></tr><tr><td>컨테이너 재생성 후 기존 스풀 복구</td><td>별도 확인 필요</td></tr><tr><td>EC2/EBS 운영·백업 복원·장시간 부하</td><td>별도 확인 필요</td></tr></tbody></table></div>
+<p><strong>장애 테스트는 격리된 테스트 DB와 테스트 서버에서만 수행합니다.</strong> 공유/운영 DB를 중지하지 마세요. db_failure_policy=spool인지 확인한 뒤 다음 순서로 검증합니다.</p>
+<ol start="1"><li>DB가 정상인 상태에서 서버를 시작하고 단건 로그의 event_id와 DB 행을 대조합니다.</li><li>테스트 DB를 일시 중지하거나 테스트 서버의 DB 연결만 차단합니다. 서버는 계속 실행한 상태에서 고유한 event_id로 로그를 전송합니다.</li><li>202 응답, 스풀 pending의 .ready 파일, 저장 실패 후 스풀 보관 로그를 확인합니다. 시험에 사용한 event_id를 기록합니다.</li><li>로그 서버를 정상 종료하고 실제 종료를 확인합니다. 같은 호스트 데이터 폴더를 유지합니다.</li><li><strong>DB를 먼저 복구한 뒤</strong> 위 업데이트 명령으로 로그 서버 컨테이너를 재생성합니다. 현재 서버는 시작할 때 DB 초기 검사를 수행하므로 DB가 중지된 상태의 새 프로세스 기동은 지원하지 않습니다.</li><li>복구 주기에 따라 pending이 처리되는지 확인하고, 기록한 모든 event_id의 DB 반영을 대조합니다. corrupt/blocked에 남은 데이터도 확인합니다. 재처리 중복은 허용되는 설계이므로 행 개수만으로 성공을 판단하지 않습니다.</li><li>시험 일시·설정/이미지 버전·전송 및 반영 결과·남은 격리 파일을 기록합니다. 실제 결과를 확인한 항목만 위 표에서 완료로 바꿉니다.</li></ol>
+<p>스풀 파일 내용에는 사용자 로그가 포함될 수 있으므로 원문을 공유하지 않고 목록과 건수부터 확인합니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-16">복사</button></div><pre tabindex="0"><code id="code-16">docker compose -f compose.local.yaml exec logserver ls -la /config/spool/pending /config/spool/corrupt /config/spool/blocked
+docker compose -f compose.local.yaml exec logserver df -h /config/spool /data/logs
+docker compose -f compose.local.yaml exec logserver id
+stat -c &#39;%u:%g %a %n&#39; &quot;$SPOOL_DIR&quot; &quot;$LOG_DIR&quot;</code></pre></div>
+<p>파일 목록·디스크 여유・폴더 권한 확인만으로 실제 DB 복구나 EBS 백업 복원을 검증한 것은 아닙니다.</p>
+<h2 id="guide-section-3">3. 설정</h2>
+<h3 id="guide-h14">3.1 선택 규칙</h3>
+<ul><li>기본: 현재 작업 디렉터리의 appsettings.json</li><li>개발: <code>--config /절대경로/appsettings.dev.json</code></li><li>두 파일은 독립 설정입니다. 누락 항목은 코드 기본값을 사용하며 다른 파일 값으로 보충하지 않습니다.</li><li>ASPNETCORE_ENVIRONMENT만 변경해도 appsettings.dev.json이 선택되는 것은 아닙니다.</li><li>변경 후 서버를 재시작합니다.</li><li>서버 설정 키는 snake_case, Kestrel·Logging은 아래 예시 구조를 따릅니다.</li></ul>
+<h3 id="guide-h15">3.2 설정 작성 예시</h3>
+<p>아래 예시는 <a href="#guide-section-2">설치·실행</a>의 로컬 HTTP 확인용이며 JSON 안에 주석을 넣지 않습니다. 실제 운영에서는 DB TLS와 외부 HTTPS를 설정하세요. 빈 JWT 키는 환경 변수로 공급하지 않으면 시작이 거절됩니다.</p>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-17">복사</button></div><pre tabindex="0"><code id="code-17">{
+  &quot;mysql&quot;: {
+    &quot;host&quot;: &quot;127.0.0.1&quot;,
+    &quot;port&quot;: 3306,
+    &quot;user&quot;: &quot;log_writer&quot;,
+    &quot;password&quot;: &quot;&quot;,
+    &quot;database&quot;: &quot;game_logs&quot;,
+    &quot;tls&quot;: false
+  },
+  &quot;spool_dir&quot;: &quot;./spool&quot;,
+  &quot;jwt_secret&quot;: &quot;&quot;,
+  &quot;jwt_issuer&quot;: &quot;game-api&quot;,
+  &quot;jwt_audience&quot;: &quot;game-log&quot;,
+  &quot;inflight&quot;: 500,
+  &quot;waiters&quot;: 500,
+  &quot;acquire_ms&quot;: 1000,
+  &quot;queue_size&quot;: 1000,
+  &quot;batch_events&quot;: 300,
+  &quot;flush_ms&quot;: 100,
+  &quot;db_timeout_ms&quot;: 5000,
+  &quot;recovery_seconds&quot;: 30,
+  &quot;max_body_bytes&quot;: 262144,
+  &quot;max_events&quot;: 100,
+  &quot;rate_per_second&quot;: 5,
+  &quot;rate_burst&quot;: 10,
+  &quot;anon_max_events&quot;: 20,
+  &quot;anon_max_payload_bytes&quot;: 4096,
+  &quot;anon_max_body_bytes&quot;: 65536,
+  &quot;anon_inflight&quot;: 200,
+  &quot;anon_waiters&quot;: 200,
+  &quot;anon_tenant_refresh_seconds&quot;: 30,
+  &quot;anon_tenant_rate_per_second&quot;: 2000,
+  &quot;anon_tenant_burst&quot;: 5000,
+  &quot;anon_ip_rate_per_second&quot;: 50,
+  &quot;anon_ip_burst&quot;: 200,
+  &quot;db_failure_policy&quot;: &quot;spool&quot;,
+  &quot;db_retry_seconds&quot;: 10,
+  &quot;storage_stall_ms&quot;: 15000,
+  &quot;response_timeout_ms&quot;: 15000,
+  &quot;monitor_seconds&quot;: 5,
+  &quot;recovery_max_files&quot;: 100,
+  &quot;spool_min_free_bytes&quot;: 268435456,
+  &quot;ops_token&quot;: &quot;&quot;,
+  &quot;Kestrel&quot;: {
+    &quot;Endpoints&quot;: {
+      &quot;Http&quot;: { &quot;Url&quot;: &quot;http://127.0.0.1:8093&quot; }
+    }
+  },
+  &quot;Logging&quot;: {
+    &quot;LogLevel&quot;: {
+      &quot;Default&quot;: &quot;Warning&quot;,
+      &quot;LogServerD&quot;: &quot;Information&quot;,
+      &quot;Microsoft.Hosting.Lifetime&quot;: &quot;Information&quot;
+    }
+  }
+}</code></pre></div>
+<p>로그 서버별 설정에 server_id를 넣지 않습니다. 실행마다 자동 생성되는 GUID입니다.</p>
+<h3 id="guide-h16">3.3 비밀값과 경로</h3>
+<p>아래 기본값은 JSON에서 항목을 생략했을 때 적용되는 코드 값입니다. 예시의 <code>log_writer</code>, <code>game-api</code>, <code>game-log</code>는 직접 지정하는 값이며 코드 기본값이 아닙니다. JWT 3개 값과 Kestrel 엔드포인트는 반드시 준비하고, 나머지 처리 제한은 우선 기본값으로 시작하세요.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정</th><th scope="col">코드 기본값</th><th scope="col">의미·주의사항</th></tr></thead><tbody><tr><td>mysql.host</td><td>127.0.0.1</td><td>MySQL 주소 또는 Aurora writer 엔드포인트. Docker의 127.0.0.1은 로그 서버 컨테이너 자신입니다.</td></tr><tr><td>mysql.port</td><td>3306</td><td>DB 접속 포트. 호스트를 경유하면 MySQL 컨테이너의 호스트 게시 포트를 사용합니다.</td></tr><tr><td>mysql.user</td><td>root</td><td>DB 접속 계정. 운영은 전용 계정을 사용하며 기존 테이블은 SELECT/INSERT, 최초 DB·테이블 생성은 CREATE 권한이 필요합니다.</td></tr><tr><td>mysql.password</td><td>빈 문자열</td><td>DB 비밀번호. 실제 비밀번호를 소스에 포함하지 않습니다.</td></tr><tr><td>mysql.database</td><td>game_logs</td><td>저장할 데이터베이스 이름. 테이블 이름은 game_event_log이며 이 옵션으로 바꾸지 않습니다.</td></tr><tr><td>mysql.tls</td><td>false</td><td>false는 DB 연결 TLS 미사용, true는 VerifyFull로 인증서와 호스트명을 모두 검증합니다. Aurora 사용 시 CA 신뢰 설정이 필요합니다. HTTP/HTTPS 설정과는 별개입니다.</td></tr><tr><td>spool_dir</td><td>./spool</td><td>DB 장애 시 로그를 보관하는 폴더. 선택한 JSON 폴더 기준이며 쓰기 권한·영속 저장 공간이 필요합니다. 여러 프로세스가 공유하지 않습니다.</td></tr><tr><td>game_db.connection_string</td><td>빈 문자열</td><td>게임 API DB(app_tenants, users)의 .NET MySqlConnector 연결 문자열. SELECT 권한만 있는 계정을 씁니다. 신형 JWT의 app_key·external_user_id를 저장용 내부 번호로 바꿀 때, 그리고 익명 로그 허용 게임 목록(app_tenants 전체)을 주기마다 읽을 때 조회합니다. 비어 있으면 시작 시 경고를 남기고 신형 토큰은 401, 구형 숫자 토큰만 동작하며 익명 로그는 모두 403입니다.</td></tr><tr><td>jwt_secret</td><td>빈 문자열</td><td>필수. API 서버와 같은 HS256 서명 키 원문. 32바이트 이상의 무작위 키를 권장합니다.</td></tr><tr><td>jwt_issuer</td><td>빈 문자열</td><td>필수. API 서버 JWT의 iss와 같아야 합니다.</td></tr><tr><td>jwt_audience</td><td>빈 문자열</td><td>필수. API 서버 JWT의 aud 문자열 또는 aud 배열에 포함되어야 합니다.</td></tr><tr><td>ops_token</td><td>빈 문자열</td><td>GET /ops/status에 보낼 X-Ops-Token 값. 비어 있으면 해당 API는 404로 비활성화됩니다. JWT 키와 별도로 관리합니다.</td></tr></tbody></table></div>
+<p>환경 변수와 경로의 적용 기준은 다음과 같습니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">항목</th><th scope="col">적용 방식</th></tr></thead><tbody><tr><td>LOGSERVER_MYSQL_CONNECTION_STRING</td><td>.NET MySqlConnector 연결 문자열, JSON mysql보다 우선</td></tr><tr><td>LOGSERVER_GAME_DB_CONNECTION_STRING</td><td>게임 DB 읽기 전용 연결 문자열, game_db.connection_string보다 우선</td></tr><tr><td>LOGSERVER_JWT_SECRET</td><td>HS256 키의 원문 UTF-8, jwt_secret보다 우선</td></tr><tr><td>LOGSERVER_OPS_TOKEN</td><td>운영 상태 API 키, ops_token보다 우선</td></tr><tr><td>Kestrel__…</td><td>Kestrel 환경 변수 덮어쓰기</td></tr><tr><td>Logging__LogLevel__Default 등</td><td>선택한 파일의 Logging보다 우선, 해당 Logging 실행 인자가 있으면 인자 우선</td></tr><tr><td>spool_dir 상대 경로</td><td>선택한 JSON 파일의 폴더 기준</td></tr><tr><td>인증서 상대 경로</td><td>선택한 JSON 파일의 폴더 기준</td></tr><tr><td>logs/logserver.log</td><td>프로세스 작업 디렉터리 기준</td></tr></tbody></table></div>
+<p>나머지 서버 설정이 모두 일반 환경 변수로 덮어써지는 것은 아닙니다. 연결 문자열 예시 형식은 <code>Server=DB_HOST;Port=3306;User ID=log_writer;Password=SECRET;Database=game_logs;SslMode=VerifyFull</code>입니다. 실제 비밀값을 명령 이력·티켓·소스에 남기지 마세요. Aurora CA 신뢰 설정은 배포 환경에 맞게 준비합니다.</p>
+<p>연결 문자열을 사용해도 코드가 연결 풀 최대 4, 연결 제한 5초 등의 값을 다시 적용합니다. 상세 주석은 Config.cs <span class="source-path">(소스: src/LogServerD/Config.cs)</span>, 연결 설정은 MySqlLogStore.cs <span class="source-path">(소스: src/LogServerD/MySqlLogStore.cs)</span>를 확인하세요.</p>
+<h3 id="guide-h17">3.4 제한값 해석</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정</th><th scope="col">코드 기본값</th><th scope="col">허용 범위</th><th scope="col">의미·주의사항</th></tr></thead><tbody><tr><td>inflight</td><td>500</td><td>양의 정수</td><td>인증부터 저장 시도 완료까지 점유하는 동시 요청 슬롯. 스레드 수가 아니며 큐 입력 후 연결이 끊겨도 저장 시도 완료까지 점유합니다.</td></tr><tr><td>waiters</td><td>500</td><td>0 이상 정수</td><td>슬롯 확보 전 대기 요청 상한. 0이면 대기하지 않습니다. 슬롯과 대기 인원이 모두 차면 즉시 503 + Retry-After: 1입니다.</td></tr><tr><td>acquire_ms</td><td>1000</td><td>양의 정수, ms</td><td>슬롯 확보와 Channel 입력 각각의 대기 제한. 초과 시 503입니다.</td></tr><tr><td>queue_size</td><td>1000</td><td>양의 정수</td><td>Channel에 보관할 최대 HTTP 요청 묶음 수. 이벤트 개수가 아닙니다.</td></tr><tr><td>batch_events</td><td>300</td><td>1~3000</td><td>트랜잭션 목표 이벤트 수. 요청 묶음을 분할하지 않으므로 목표를 초과할 수 있고, 개별 INSERT는 최대 100행입니다.</td></tr><tr><td>flush_ms</td><td>100</td><td>양의 정수, ms</td><td>첫 요청을 배치에 넣은 뒤 추가 요청을 모으는 최대 시간. DB·파일 저장 시간은 별도입니다.</td></tr><tr><td>db_timeout_ms</td><td>5000</td><td>양의 정수, ms</td><td>신규 배치 또는 복구 파일 한 개의 DB 작업 대기 제한. 시간 초과가 실제 DB 작업의 즉시 종료를 보장하지 않습니다.</td></tr><tr><td>response_timeout_ms</td><td>15000</td><td>양의 정수, ms</td><td>큐 입력 이후 HTTP 응답 대기 제한. 초과해 503을 반환해도 이미 받은 저장 작업은 계속됩니다.</td></tr><tr><td>max_body_bytes</td><td>262144</td><td>1~4194304, 바이트</td><td>요청 본문 크기 상한. 기본 256KiB, 최대 4MiB. gzip 전송 크기와 압축 해제 크기 각각에 적용하며 초과 시 413입니다.</td></tr><tr><td>max_events</td><td>100</td><td>1~100</td><td>HTTP 요청 한 개의 최대 이벤트 수. 빈 배열은 허용하지 않습니다. 이벤트별 payload는 이 설정과 별개로 16KiB 이하 JSON 객체입니다.</td></tr><tr><td>rate_per_second</td><td>5</td><td>0보다 큰 유한한 숫자</td><td>앱·사용자별로 초당 보충할 요청 토큰 수. HTTP 요청 기준이며 이벤트 수가 아닙니다.</td></tr><tr><td>rate_burst</td><td>10</td><td>양의 정수</td><td>앱·사용자별로 모아 둘 수 있는 요청 토큰 수. 토큰 부족 시 429와 Retry-After를 반환합니다.</td></tr><tr><td>recovery_seconds</td><td>30</td><td>1~3600, 초</td><td>시작 직후 복구 시도 후 반복 검사 주기.</td></tr><tr><td>recovery_max_files</td><td>100</td><td>1~10000</td><td>한 복구 회차에서 처리할 최대 파일 수. 신규 저장을 독점하지 않도록 제한합니다.</td></tr><tr><td>spool_min_free_bytes</td><td>268435456</td><td>0 이상 정수, 바이트</td><td>파일 기록 전에 확인할 최소 디스크 여유. 기본 256MiB이며 0으로 낮춰도 디스크가 가득 차면 저장할 수 없습니다.</td></tr></tbody></table></div>
+<p>JSON에는 단위나 쉼표 없이 숫자만 입력합니다. 예를 들어 1초는 <code>acquire_ms: 1000</code>, 30초는 <code>recovery_seconds: 30</code>입니다. 위 범위는 코드 검증 범위이며, 운영에서 감당 가능한 크기를 뜻하지는 않습니다.</p>
+<p>세마포어, 큐, 배치 크기를 모두 크게 올리는 것이 성능 향상을 뜻하지는 않습니다. 메모리와 응답 지연이 늘 수 있습니다. 사용자별 제한은 <strong>인스턴스 로컬</strong>이고 여러 서버의 전역 제한이나 DDoS 방어가 아닙니다.</p>
+<p>비로그인 익명 경로(<a href="#guide-section-4">4.5절</a>) 전용 설정입니다. 로그인 경로의 inflight·waiters·max_events·rate_*와 따로 적용합니다. 배치·DB 시간 제한·실패 정책·복구 주기는 위 로그인 경로 값을 같이 씁니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정</th><th scope="col">코드 기본값</th><th scope="col">허용 범위</th><th scope="col">의미·주의사항</th></tr></thead><tbody><tr><td>anon_max_events</td><td>20</td><td>1~100</td><td>익명 요청 한 개의 최대 이벤트 수</td></tr><tr><td>anon_max_payload_bytes</td><td>4096</td><td>1~16384, 바이트</td><td>익명 이벤트별 payload 상한(JSON 원문 UTF-8 바이트)</td></tr><tr><td>anon_max_body_bytes</td><td>65536</td><td>1~4194304, 바이트</td><td>익명 본문 상한. gzip 전송 크기와 해제 크기 각각에 적용. max_body_bytes(Kestrel 전체 상한)보다 크면 그 값이 먼저 걸립니다.</td></tr><tr><td>anon_inflight</td><td>200</td><td>1~10000</td><td>익명 전용 처리 슬롯. 익명 큐 길이도 이 값입니다. 로그인 경로 슬롯과 공유하지 않습니다.</td></tr><tr><td>anon_waiters</td><td>200</td><td>0~10000</td><td>익명 슬롯 대기 상한. 다 차면 503 server_busy</td></tr><tr><td>anon_tenant_refresh_seconds</td><td>30</td><td>1~3600, 초</td><td>게임 DB app_tenants 목록을 메모리로 다시 읽는 주기. 허용 플래그 변경은 최대 이 시간 뒤 반영됩니다.</td></tr><tr><td>anon_tenant_rate_per_second / anon_tenant_burst</td><td>2000 / 5000</td><td>0보다 큰 수 / 양의 정수</td><td>게임별 토큰 버킷. 초과 시 429</td></tr><tr><td>anon_ip_rate_per_second / anon_ip_burst</td><td>50 / 200</td><td>0보다 큰 수 / 양의 정수</td><td>접속 IP별 토큰 버킷. 초과 시 429. 프록시 뒤 주의는 4.5절 참고</td></tr></tbody></table></div>
+<h3 id="guide-h18">3.5 DB 장애 정책과 지연 감지</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정</th><th scope="col">코드 기본값</th><th scope="col">허용 범위</th><th scope="col">동작</th></tr></thead><tbody><tr><td>db_failure_policy</td><td>spool</td><td>spool 또는 reject</td><td>spool은 DB 실패 시 파일 기록 성공 후 202, reject는 신규 파일 없이 503을 반환합니다. 기존 스풀 복구는 두 정책 모두 수행합니다.</td></tr><tr><td>db_retry_seconds</td><td>10</td><td>1~3600, 초</td><td>DB 장애 후 실제 DB 호출을 잠시 억제하고 다음 저장·복구 시도로 재확인합니다. 신규 저장과 복구가 공유합니다.</td></tr><tr><td>storage_stall_ms</td><td>15000</td><td>양의 정수, ms</td><td>저장 지연 감지 기준. 작업을 강제 취소하지 않으며 readiness 실패와 수신 제한에 사용합니다.</td></tr><tr><td>monitor_seconds</td><td>5</td><td>1~3600, 초</td><td>작업 지연과 종료되지 않은 DB 작업 경고 검사 주기입니다.</td></tr></tbody></table></div>
+<p>슬롯 여유가 없으면 waiters 범위 내에서 acquire_ms 동안 기다립니다. 대기 인원까지 가득 차면 즉시 server_busy를 반환합니다. Channel이 가득 찬 경우에는 별도로 acquire_ms 동안 입력을 기다립니다. 두 대기는 전체 요청에 공유하는 하나의 타이머가 아닙니다.</p>
+<p>DB 시간 초과 작업은 실제 실행이 뒤늦게 완료될 수 있습니다. 종료되지 않은 작업까지 포함해 실제 DB 작업을 최대 2개로 제한하며, 둘 다 영구 정지하면 원인 조치가 필요합니다. HTTP 응답 대기 시간 초과가 이미 수락한 저장을 취소하지는 않습니다.</p>
+<h3 id="guide-h19">3.6 HTTP·HTTPS 설정</h3>
+<p>Kestrel은 HTTP 요청을 받는 서버 설정입니다. 엔드포인트를 최소 하나 지정해야 하며, <code>Http</code>와 <code>Https</code>는 엔드포인트 이름입니다. 아래는 이 가이드에서 사용하는 항목입니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정 경로</th><th scope="col">입력 예</th><th scope="col">의미·주의사항</th></tr></thead><tbody><tr><td>Kestrel.Endpoints.Http.Url</td><td>http://*:8093</td><td>수신 주소와 포트. 127.0.0.1은 로컬 전용, *는 전체 인터페이스입니다. Docker에서는 *로 수신하고 실제 외부 공개 범위는 포트 게시·방화벽으로 제한합니다.</td></tr><tr><td>Kestrel.Endpoints.Http.Protocols</td><td>Http1</td><td>일반 REST 호출용 HTTP/1.1. HTTPS에서 HTTP/2도 지원하려면 Http1AndHttp2로 지정할 수 있습니다. REST 로그 전송에 Http2 전용 설정은 필요하지 않습니다.</td></tr><tr><td>Kestrel.Endpoints.Https.Url</td><td>https://*:8443</td><td>직접 HTTPS를 받을 주소. 사용 가능한 서버 인증서가 필요합니다.</td></tr><tr><td>Kestrel.Certificates.Default.Path</td><td>/etc/logserverd/server.pfx</td><td>개인키를 포함한 PFX 인증서 경로. 상대 경로는 선택한 JSON 폴더 기준이며 Docker에서는 컨테이너 내부 경로입니다.</td></tr><tr><td>Kestrel.Certificates.Default.Password</td><td>빈 문자열 또는 인증서 비밀번호</td><td>PFX 비밀번호. 환경 변수로 공급할 수 있습니다. 인증서 설정을 비워도 인증서가 생성되지는 않으며, Docker에는 로컬 개발 인증서가 자동으로 전달되지 않습니다.</td></tr></tbody></table></div>
+<p>ALB에서 HTTPS를 종료한다면 내부 Kestrel에는 HTTP 엔드포인트만 두어도 됩니다. 직접 HTTPS를 제공할 경우 아래 구성을 기존 JSON의 Kestrel 섹션에 적용합니다.</p>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-18">복사</button></div><pre tabindex="0"><code id="code-18">{
+  &quot;Kestrel&quot;: {
+    &quot;Endpoints&quot;: {
+      &quot;Https&quot;: { &quot;Url&quot;: &quot;https://*:8443&quot; }
+    },
+    &quot;Certificates&quot;: {
+      &quot;Default&quot;: { &quot;Path&quot;: &quot;/etc/logserverd/server.pfx&quot;, &quot;Password&quot;: &quot;&quot; }
+    }
+  }
+}</code></pre></div>
+<p>PFX에는 개인키가 있어야 합니다. 비밀번호는 Kestrel__Certificates__Default__Password 환경 변수로 공급할 수 있습니다. 운영에는 신뢰할 수 있는 인증서를 사용하며 개발 인증서나 인증서 검증 해제로 대체하지 않습니다. * 바인딩은 외부 인터페이스도 열기 때문에 보안 그룹과 방화벽을 함께 제한합니다.</p>
+<h3 id="guide-h20">3.7 서버 운영 로그 설정</h3>
+<p><code>Logging.LogLevel</code>은 게임 이벤트 저장 수준이 아니라 서버의 오류·진행 상황 출력 수준을 정합니다. 다음 값은 3.2절 예시 값입니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정 경로</th><th scope="col">예시 값</th><th scope="col">의미</th></tr></thead><tbody><tr><td>Logging.LogLevel.Default</td><td>Warning</td><td>별도 지정하지 않은 범주의 최소 출력 수준. 경고와 오류 중심으로 출력합니다.</td></tr><tr><td>Logging.LogLevel.LogServerD</td><td>Information</td><td>로그 서버 자체 범주. 주요 진행 상황과 경고·오류를 출력합니다.</td></tr><tr><td>Logging.LogLevel.Microsoft.Hosting.Lifetime</td><td>Information</td><td>서버 시작·종료 등 호스트 수명 관련 메시지의 출력 수준입니다.</td></tr></tbody></table></div>
+<p>수준은 <code>Trace → Debug → Information → Warning → Error → Critical</code> 순서이며 지정 수준 이상을 통과시킵니다. <code>None</code>은 출력을 끕니다. 개발 시 상세 확인에는 Debug를 사용할 수 있지만, 실제 출력에는 <strong>log4net.config의 수준 필터도 함께 적용</strong>되므로 해당 범주의 log4net 설정도 확인해야 합니다.</p>
+<p>파일 경로·파일 크기·보관 개수는 appsettings가 아니라 <code>log4net.config</code>에서 관리합니다. 현재 파일은 <code>logs/logserver.log</code>이며 파일당 10MB, 백업 10개로 설정되어 있습니다. 운영 로그는 복구용 <code>spool_dir</code>의 게임 로그 파일과 다릅니다.</p>
+<h2 id="guide-section-4">4. 클라이언트 연동</h2>
+<h3 id="guide-h22">4.1 JWT 인증</h3>
+<p>실제로 읽는 설정 JSON에 다음 세 항목을 <strong>필수로 설정</strong>합니다. 일반 실행의 기본 파일은 appsettings.json, 현재 Docker 예제는 appsettings.docker.json입니다. 값은 <strong>API 서버에서 토큰을 발급할 때 사용하는 설정과 일치</strong>해야 합니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정</th><th scope="col">의미</th></tr></thead><tbody><tr><td>jwt_secret</td><td>API 서버의 토큰 서명에 사용하는 비밀키</td></tr><tr><td>jwt_issuer</td><td>API 서버가 토큰에 넣는 발급자 값</td></tr><tr><td>jwt_audience</td><td>API 서버가 토큰에 넣는 대상 값</td></tr></tbody></table></div>
+<p>클라이언트는 API 서버에서 받은 토큰을 로그 요청에 함께 보냅니다. 로그 서버는 매 요청의 토큰을 검증합니다. 설정 3개가 같아도 필수 토큰 조건을 만족하지 않으면 401을 반환합니다. 유효한 토큰의 app_id와 요청 본문 appId가 다르면 403입니다.</p>
+<p>JWT에는 DB 내부 번호를 싣지 않습니다. 게임 API는 공개 식별자(app_key, external_user_id)를 싣고, 로그 서버가 게임 DB를 읽어 저장용 내부 번호(app_tenants.id, users.id)로 바꿉니다. 저장 테이블(app_id INT, user_id BIGINT)은 그대로입니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">JWT 항목</th><th scope="col">필수 조건</th></tr></thead><tbody><tr><td>헤더 alg</td><td>HS256</td></tr><tr><td>iss / aud</td><td>jwt_issuer와 일치 / jwt_audience 문자열 또는 이를 포함한 배열</td></tr><tr><td>exp</td><td>미래 만료 시각, Unix 초 단위 정수</td></tr><tr><td>sub</td><td>users.external_user_id. 소문자 hex와 하이픈의 36자 UUID(<code>Guid.NewGuid().ToString()</code> 형식)</td></tr><tr><td>app_id</td><td>app_tenants.app_key <strong>JSON 문자열</strong>. 소문자·숫자·<code>-</code>·<code>_</code> 2~32자, 첫 글자는 문자나 숫자</td></tr><tr><td>scope</td><td>공백으로 구분한 문자열에 log:write 포함</td></tr><tr><td>nbf</td><td>선택 항목. 있으면 현재 시각 이하의 Unix 초 단위 정수</td></tr></tbody></table></div>
+<p>서명이 맞아도 형식이 다르면 게임 DB를 조회하지 않고 401입니다. 게임 DB에 없는(또는 is_active가 아닌) 테넌트, 해당 테넌트에 없는 유저도 401입니다. 게임 DB 조회가 실패하면 503(<code>identity_unavailable</code>, Retry-After)이므로 토큰을 버리지 말고 재시도합니다. 변환 결과는 메모리에 캐시하며(최대 10만 건) 없는 유저는 캐시하지 않으므로 방금 가입한 유저도 바로 통과합니다.</p>
+<p><strong>구형 토큰 유예(2026-10-29까지).</strong> 숫자 app_id(양수 INT JSON 정수) + 십진 문자열 sub(양수 BIGINT)인 기존 토큰도 지금처럼 받으며 게임 DB를 조회하지 않습니다. 숫자와 문자열 식별자를 섞은 토큰은 401입니다. 유예가 끝나면 이 경로는 제거됩니다.</p>
+<p>발급할 payload 구조 예시입니다. 아래 exp는 설명용이므로 발급 시 현재 Unix 시각에 토큰 유효 시간을 더한 값으로 계산합니다. JWT는 이 payload를 단순 인코딩하는 것이 아니라 서버 비밀키로 HS256 서명해야 합니다.</p>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-19">복사</button></div><pre tabindex="0"><code id="code-19">{
+  &quot;iss&quot;: &quot;game-api&quot;,
+  &quot;aud&quot;: &quot;game-log&quot;,
+  &quot;sub&quot;: &quot;3f2504e0-4f89-41d3-9a0c-0305e82c3301&quot;,
+  &quot;app_id&quot;: &quot;test-game&quot;,
+  &quot;scope&quot;: &quot;log:write&quot;,
+  &quot;exp&quot;: 1790000000
+}</code></pre></div>
+<p>테스트 도구(LogTestClient)의 개발용 JWT 발급은 아직 구형 숫자 토큰(<code>&quot;sub&quot;: &quot;1001&quot;</code>, <code>&quot;app_id&quot;: 1</code>)을 만듭니다. 유예 기간에는 그대로 동작합니다. 실제 API 서버도 같은 계약을 구현해야 하며, 게임 클라이언트는 토큰을 직접 서명하지 않습니다.</p>
+<p><strong>jwt_secret은 서버 간에만 공유하고 게임 클라이언트에는 넣지 않습니다.</strong> 개발 설정 파일 선택 및 환경 변수 우선순위는 <a href="#guide-section-3">설정</a>을 참고하세요.</p>
+<h3 id="guide-h23">4.2 요청</h3>
+<p><code>POST /v1/logs</code></p>
+<p>본문 <strong>appId</strong>는 프로젝트를 구분하는 필수 값이며, JWT app_id와 <strong>문자열로 바꿔 대소문자까지 정확히(Ordinal)</strong> 비교합니다. 다르면 403입니다. 저장되는 app_id·user_id는 본문이 아니라 토큰에서 확정한 내부 번호(DB <strong>app_id INT</strong>, <strong>user_id BIGINT</strong>)입니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">SDK</th><th scope="col">본문 appId</th><th scope="col">토큰 app_id</th><th scope="col">결과</th></tr></thead><tbody><tr><td>신형</td><td><code>&quot;test-game&quot;</code> (JSON 문자열)</td><td><code>&quot;test-game&quot;</code></td><td>통과</td></tr><tr><td>신형 + 아직 구형 토큰</td><td><code>&quot;7&quot;</code> (JSON 문자열)</td><td><code>7</code></td><td>통과</td></tr><tr><td>구형 (2026-10-29까지)</td><td><code>7</code> (JSON 정수, 1~2147483647)</td><td><code>7</code></td><td>통과</td></tr><tr><td>신형 토큰 + 내부 번호</td><td><code>7</code> 또는 <code>&quot;7&quot;</code></td><td><code>&quot;test-game&quot;</code></td><td>403</td></tr></tbody></table></div>
+<p>본문 appId 문자열은 app_key 형식이거나 선행 0 없는 1~2147483647 십진수여야 하며, JSON 정수는 INT 범위만 받습니다. null·소수·범위 초과는 400입니다.</p>
+<p>사용자 식별자는 요청 본문이 아니라 JWT의 <strong>sub</strong>에서 가져옵니다. UUID 하이픈 없는 32자리 규칙은 requestId와 eventId에만 적용합니다.</p>
+<div class="code-block"><div class="code-bar"><span>http</span><button type="button" class="copy" data-code="code-20">복사</button></div><pre tabindex="0"><code id="code-20">Authorization: Bearer &lt;GAME_API_TOKEN&gt;
+Content-Type: application/json</code></pre></div>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-21">복사</button></div><pre tabindex="0"><code id="code-21">{
+  &quot;requestId&quot;: &quot;0123456789abcdef0123456789abcdef&quot;,
+  &quot;appId&quot;: &quot;test-game&quot;,
+  &quot;events&quot;: [
+    {
+      &quot;eventId&quot;: &quot;abcdef0123456789abcdef0123456789&quot;,
+      &quot;type&quot;: &quot;item_acquire&quot;,
+      &quot;clientTime&quot;: &quot;2026-09-17T03:00:00Z&quot;,
+      &quot;sessionId&quot;: &quot;session-001&quot;,
+      &quot;payload&quot;: {
+        &quot;item_id&quot;: 1001,
+        &quot;quantity&quot;: 3,
+        &quot;source&quot;: &quot;stage_reward&quot;
+      }
+    }
+  ]
+}</code></pre></div>
+<p>필드명 대소문자를 그대로 사용하세요. 예제 ID는 설명용입니다. 실제로는 새 요청/이벤트마다 새 ID를 생성합니다. C#은 <code>Guid.NewGuid().ToString(&quot;N&quot;)</code>, 브라우저는 <code>crypto.randomUUID().replaceAll(&quot;-&quot;, &quot;&quot;)</code>를 사용할 수 있습니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">입력</th><th scope="col">제한</th></tr></thead><tbody><tr><td>appId</td><td>필수. JSON 문자열(app_key 또는 십진수) 또는 구형 JSON 정수 1~2147483647, JWT app_id와 문자열로 일치</td></tr><tr><td>requestId / eventId</td><td>하이픈 없는 32자리 hex, 저장 시 소문자</td></tr><tr><td>events</td><td>기본 최대 100개, 빈 배열 금지</td></tr><tr><td>본문</td><td>기본 256KiB, gzip 전송 크기와 해제 크기에 각각 적용</td></tr><tr><td>payload</td><td>이벤트별 16KiB 이하 JSON 객체</td></tr><tr><td>type</td><td>공백 아닌 UTF-8 64바이트 이하</td></tr><tr><td>sessionId</td><td>선택/null 허용, UTF-8 64바이트 이하</td></tr><tr><td>clientTime</td><td>선택/null 허용, 입력 시 날짜·오프셋 포함 권장, UTC 연도 1000 이상</td></tr></tbody></table></div>
+<p>gzip 사용 시 실제 압축된 본문과 <code>Content-Encoding: gzip</code>을 함께 보냅니다. 문자열에 헤더만 추가하면 안 됩니다. 본문에 userId를 넣어 사용자를 변경할 수 없으며, 저장 user_id는 JWT sub에서 가져옵니다.</p>
+<h3 id="guide-h24">4.3 성공 응답</h3>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-22">복사</button></div><pre tabindex="0"><code id="code-22">{
+  &quot;requestId&quot;: &quot;0123456789abcdef0123456789abcdef&quot;,
+  &quot;accepted&quot;: 1,
+  &quot;serverId&quot;: &quot;a28c572a9c224a3995d56b7d315d465e&quot;,
+  &quot;seq&quot;: 1
+}</code></pre></div>
+<p>accepted는 요청 수가 아니라 이벤트 수입니다. 202의 저장 보장 범위는 <a href="#guide-section-1">서버 개요</a>를 참고하세요.</p>
+<p>serverId + seq는 서버 실행 내 수신 묶음 추적용입니다. 재시작마다 serverId가 바뀌고 seq는 초기화됩니다. 전역 순서·DB 커밋 순서·중복 방지를 보장하지 않습니다. JS에서 seq 등 큰 정수의 정밀도에도 주의하세요.</p>
+<h3 id="guide-h25">4.4 실패와 재전송</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">상태</th><th scope="col">처리 지침</th></tr></thead><tbody><tr><td>400</td><td>본문 오류 수정. 동일한 잘못된 요청을 무한 재시도하지 않음</td></tr><tr><td>401</td><td>토큰 만료·서명·클레임 확인, Game API에서 갱신. 게임 DB에 없는 테넌트·유저도 401</td></tr><tr><td>403</td><td>토큰 app_id와 요청 appId 확인</td></tr><tr><td>413 / 415</td><td>크기·압축·Content-Type 수정</td></tr><tr><td>429</td><td>Retry-After를 고려해 지연 후 재시도</td></tr><tr><td>503</td><td>server_busy / storage_unavailable / identity_unavailable(게임 DB 조회 실패) 확인, 지연 후 재시도</td></tr><tr><td>500</td><td>traceId와 시각을 운영팀에 전달, 제한된 재시도</td></tr><tr><td>응답 유실·타임아웃</td><td>저장 여부 불명확. 동일 ID로 제한된 재시도</td></tr></tbody></table></div>
+<p>권장 클라이언트 정책은 게임 플레이와 전송을 분리하고, 재시도에 지수 백오프·지터·횟수/보관량 제한을 두는 것입니다. 이 정책은 서버가 대신 구현하지 않습니다. 허용 유실 수준에 따라 클라이언트 영속 보관 여부도 프로젝트에서 정해야 합니다.</p>
+<ul><li>같은 묶음을 재전송할 때 requestId와 eventId를 유지합니다.</li><li>묶음을 나눠 새 요청을 만들더라도 동일 이벤트의 eventId는 유지합니다.</li><li>202를 받은 묶음은 정상 처리로 보고 클라이언트 대기 목록에서 제거할 수 있습니다.</li><li>서버는 eventId 중복을 자동 제거하지 않습니다. 분석 시 필요하면 app_id와 event_id 기준으로 구분하세요.</li></ul>
+<h3 id="guide-h26">4.5 비로그인 익명 로그</h3>
+<p><code>POST /v1/logs/anonymous</code></p>
+<p>로그인 전(타이틀·약관·튜토리얼 이탈 등) 로그를 JWT 없이 게임의 app_key만으로 받습니다. <strong>로그인 로그와 섞지 않습니다.</strong> 테이블(<code>game_event_log_anon</code>), 처리 슬롯·대기실, 큐, 배치 워커, 스풀 디렉터리(<code>spool_dir/anonymous</code>), 복구 워커, DB 시도 슬롯이 모두 익명 전용이라 익명 요청이 몰려도 로그인 경로(<code>/v1/logs</code>)를 막지 않습니다. 공유하는 것은 DB 가용성·종료 상태와 수신 순번(serverId·seq 의미는 4.3절과 같음)뿐입니다. <code>/v1/logs</code>는 이전과 같으며 토큰 없는 요청은 계속 401입니다.</p>
+<p><code>Authorization</code> 헤더는 필요 없고 보내도 읽지 않습니다. Content-Type·Content-Encoding(gzip) 처리는 4.2절과 같습니다.</p>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-23">복사</button></div><pre tabindex="0"><code id="code-23">{
+  &quot;requestId&quot;: &quot;0123456789abcdef0123456789abcdef&quot;,
+  &quot;appId&quot;: &quot;test-game&quot;,
+  &quot;anonId&quot;: &quot;fedcba9876543210fedcba9876543210&quot;,
+  &quot;events&quot;: [
+    {
+      &quot;eventId&quot;: &quot;abcdef0123456789abcdef0123456789&quot;,
+      &quot;type&quot;: &quot;title_view&quot;,
+      &quot;clientTime&quot;: &quot;2026-11-19T00:00:00Z&quot;,
+      &quot;sessionId&quot;: &quot;session-001&quot;,
+      &quot;payload&quot;: { &quot;screen&quot;: &quot;title&quot; }
+    }
+  ]
+}</code></pre></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">입력</th><th scope="col">제한</th></tr></thead><tbody><tr><td>appId</td><td>필수. app_key <strong>JSON 문자열</strong>만. 숫자(구형 appId)·형식 오류는 400</td></tr><tr><td>anonId</td><td>필수. 하이픈 없는 32자리 hex, 저장 시 소문자. SDK가 설치마다 만드는 값이며 <strong>인증되지 않은 클라이언트 주장값</strong>입니다</td></tr><tr><td>requestId / eventId / type / sessionId / clientTime</td><td>4.2절과 같음</td></tr><tr><td>events</td><td>기본 최대 20개(anon_max_events), 빈 배열 금지</td></tr><tr><td>payload</td><td>이벤트별 기본 4096바이트 이하 JSON 객체(anon_max_payload_bytes)</td></tr><tr><td>본문</td><td>기본 64KiB(anon_max_body_bytes), gzip 전송·해제 크기 각각</td></tr></tbody></table></div>
+<p>성공 응답은 4.3절과 같은 202 <code>{ requestId, accepted, serverId, seq }</code>입니다.</p>
+<p><strong>게임별 허용.</strong> 게임 DB <code>app_tenants</code>의 행이 <code>is_active = 1</code>이고 <code>anonymous_log_enabled = 1</code>일 때만 받습니다. 없는 게임·비활성 게임·미허용 게임은 모두 같은 403 <code>{&quot;error&quot;:&quot;anonymous_log_disabled&quot;}</code>이라 게임 존재 여부가 드러나지 않습니다. 요청마다 게임 DB를 조회하지 않습니다. 서버가 app_tenants 전체(<code>id, app_key, is_active, anonymous_log_enabled</code>)를 메모리로 읽어 두고 anon_tenant_refresh_seconds(기본 30초)마다 통째로 교체합니다. 다시 읽다 실패하면 직전 목록을 그대로 쓰고 경고를 남깁니다. 시작 후 한 번도 읽지 못했으면 익명 요청은 503 <code>identity_unavailable</code>이며(첫 적재 전에는 5초마다 재시도) 로그인 경로에는 영향이 없습니다.</p>
+<p><strong>배포 순서.</strong> <code>app_tenants.anonymous_log_enabled TINYINT(1) NOT NULL DEFAULT 0</code> 컬럼은 GameApiCore EF 마이그레이션이 추가합니다. 로그 서버는 읽기만 합니다. <strong>GameApiCore 마이그레이션을 먼저 배포한 뒤 이 로그 서버를 올립니다.</strong> 컬럼이 없으면 시작 시 게임 DB 확인(<code>SELECT id, app_key, is_active, anonymous_log_enabled FROM app_tenants LIMIT 0</code>)이 경고를 남기고 익명 경로는 컬럼이 생길 때까지 503입니다. 게임별 허용은 운영 쪽에서 이 컬럼을 1로 바꿉니다.</p>
+<p><strong>속도 제한.</strong> 접속 IP별(기본 초당 50, 순간 200)과 게임별(기본 초당 2000, 순간 5000) 토큰 버킷이며 초과 시 429 + Retry-After입니다. <strong>기본값은 내부 테스트용으로 넉넉하게 잡았습니다</strong>(2026-11-19) — 익명 로그는 운영툴에서 게임별로 켜고 끌 수 있어, 테스트 중 막히지 않는 쪽을 택했습니다. 외부에 공개하기 전에 예상 사용량에 맞춰 낮추고, 프록시 뒤라면 실제 클라이언트 IP 설정을 먼저 하세요. 처리 슬롯(anon_inflight·anon_waiters 200)도 함께 정합니다 — 요청은 저장이 끝날 때까지 슬롯을 쥐므로 슬롯 수가 처리량 상한이 됩니다. IP 제한은 슬롯 확보·본문 읽기 전에 겁니다. 게임별 제한은 게임이 본문 appId에 있으므로 JSON 파싱·허용 확인 직후, 나머지 본문 검증 전에 겁니다. 둘 다 인스턴스별 메모리 제한입니다. IP 버킷은 최대 10만 개이며 상한에 닿으면 새 IP는 429입니다.</p>
+<blockquote><strong>프록시 뒤 IP 주의.</strong> IP는 <code>HttpContext.Connection.RemoteIpAddress</code>입니다. 서버에 ForwardedHeaders 설정이 없으므로 <strong>ALB·리버스 프록시 뒤에서는 모든 클라이언트가 프록시 IP로 보여</strong> IP 제한(기본 초당 2회)이 익명 트래픽 전체에 걸립니다. 6.3절 구성(ALB 뒤)으로 운영한다면 신뢰할 프록시 범위를 지정한 ForwardedHeaders를 별도로 구성하거나, anon_ip_*를 충분히 올리고 WAF 등 상위 계층에서 IP 제한을 하세요. 신뢰 범위 없이 X-Forwarded-For를 믿으면 클라이언트가 IP를 바꿔 제한을 우회합니다.</blockquote>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">상태</th><th scope="col">익명 경로 처리 지침</th></tr></thead><tbody><tr><td>400</td><td>본문·appId·anonId·익명 상한 수정. 무한 재시도하지 않음</td></tr><tr><td>403</td><td>anonymous_log_disabled. 게임 허용 여부 확인. 재시도해도 같은 결과</td></tr><tr><td>413 / 415</td><td>크기·압축·Content-Type 수정</td></tr><tr><td>429</td><td>Retry-After 뒤 재시도</td></tr><tr><td>503</td><td>identity_unavailable(게임 목록 미적재) / server_busy / storage_unavailable, 지연 후 재시도</td></tr></tbody></table></div>
+<p><strong>저장 테이블.</strong> 시작 시 없으면 만들고(로그인 테이블과 같은 방식), <code>app_id INT</code>·<code>anon_id CHAR(32)</code> 컬럼과 필수 컬럼 SELECT를 확인합니다. 구조를 자동 변경하지 않습니다. 파티션은 로그인 테이블과 같은 고정 53주입니다.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-24">복사</button></div><pre tabindex="0"><code id="code-24">CREATE TABLE IF NOT EXISTS game_event_log_anon (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT &#39;로그 행 순번&#39;,
+  app_id INT NOT NULL COMMENT &#39;앱 식별 번호 - 게임 DB app_tenants.id, 본문 app_key를 서버가 변환&#39;,
+  event_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT &#39;개별 로그 이벤트 식별자 - 다른 요청 묶음으로 재전송해도 유지&#39;,
+  request_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT &#39;클라이언트 HTTP 요청의 로그 묶음 식별자 - DB 저장 배치와 별개&#39;,
+  anon_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT &#39;SDK가 설치마다 만든 익명 식별자 - 클라이언트 주장값이며 인증되지 않음&#39;,
+  event_type VARCHAR(64) NOT NULL COMMENT &#39;로그 이벤트 종류&#39;,
+  session_id VARCHAR(64) NOT NULL DEFAULT &#39;&#39; COMMENT &#39;클라이언트 게임 세션 식별자&#39;,
+  client_time DATETIME(3) NULL COMMENT &#39;클라이언트 이벤트 발생 시각 UTC&#39;,
+  received_at DATETIME(3) NOT NULL COMMENT &#39;서버 요청 수신 시각 UTC - 주차 파티션 기준&#39;,
+  payload JSON NOT NULL COMMENT &#39;이벤트 상세 데이터 JSON&#39;,
+  server_id VARCHAR(64) NOT NULL COMMENT &#39;수신 프로세스 실행 식별자 - 실행마다 생성한 32자리 GUID&#39;,
+  seq BIGINT UNSIGNED NOT NULL COMMENT &#39;서버 실행 중 요청 수신 순번 - 로그인 경로와 같은 카운터, 재시작 시 초기화&#39;,
+  PRIMARY KEY(id,received_at),
+  KEY ix_anon_time(app_id,anon_id,received_at),
+  KEY ix_type_time(app_id,event_type,received_at),
+  KEY ix_ingest(server_id,seq)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+PARTITION BY LIST (YEARWEEK(received_at,3) % 100) (
+  PARTITION p01 VALUES IN (1), /* ... */ PARTITION p53 VALUES IN (53)
+);</code></pre></div>
+<p>user_id 컬럼이 없으므로 로그인 후 유저와 잇는 일은 SDK·분석 쪽 몫입니다. 익명 로그를 로그인 테이블과 합쳐 조회할 때도 anon_id를 유저 식별자로 취급하지 마세요.</p>
+<h2 id="guide-section-5">5. 테스트·조회</h2>
+<h3 id="guide-h28">5.1 웹 테스트 도구</h3>
+<p>로그 서버와 별도 터미널에서 실행합니다. 이 도구를 실행하는 컴퓨터에는 .NET 10 SDK가 필요합니다. 아래 두 실행 명령 중 로그 서버가 사용하는 설정 파일에 맞는 하나를 선택합니다. 설정이 다르면 토큰 서명·발급자·대상이 달라져 401이 발생할 수 있습니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-25">복사</button></div><pre tabindex="0"><code id="code-25">cd /home/ubuntu/LogServerD
+# 직접 실행 서버의 appsettings.json으로 테스트
+dotnet run --project tools/LogTestClient -- --TestClient:LogServerConfig=/home/ubuntu/LogServerD/appsettings.json</code></pre></div>
+<p>WSL에서 Docker 서버를 테스트하는 경우:</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-26">복사</button></div><pre tabindex="0"><code id="code-26">cd /mnt/c/LogServerD
+dotnet run --project tools/LogTestClient -- --TestClient:LogServerConfig=/mnt/c/LogServerD/appsettings.docker.json</code></pre></div>
+<p>같은 컴퓨터의 브라우저에서 http://127.0.0.1:8083 을 엽니다. 원격 Ubuntu라면 사용자 PC에서 SSH 터널을 열고 PC 브라우저로 같은 주소에 접속합니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-27">복사</button></div><pre tabindex="0"><code id="code-27">ssh -N -L 8083:127.0.0.1:8083 ubuntu@SERVER_HOST</code></pre></div>
+<p>SERVER_HOST는 실제 SSH 서버 주소입니다. 웹 도구는 로컬 접속 전용이며 외부 인터넷에 공개하지 않습니다. 로그 전송은 도구가 실행된 머신에서 수행되므로 화면의 API 주소 127.0.0.1:8081은 그 머신의 로그 서버를 가리킵니다.</p>
+<p>다른 JSON으로 테스트하려면 실행 명령 뒤에 --TestClient:LogServerConfig=/절대경로/appsettings.dev.json을 추가합니다. 대상 주소를 변경할 때는 도구 설정의 AllowedTargetHosts도 맞춥니다. 개발 JWT는 서버 JSON에서 키를 읽어 발급하므로 서버의 환경 변수 키와 불일치하지 않게 합니다.</p>
+<p><strong>단건 확인 순서</strong></p>
+<ol start="1"><li>API 주소에 http://127.0.0.1:8093/v1/logs 를 입력합니다.</li><li>앱 ID와 사용자 ID를 정하고 개발용 JWT를 발급합니다.</li><li>로그인·인증 성공·아이템 획득/강화 성공/강화 실패/삭제·상점 구매·메일 수령·스테이지 클리어 중 예제를 선택합니다.</li><li>이벤트 수 1로 새 ID의 본문을 생성하고 전송합니다.</li><li>HTTP 응답과 requestId/eventId를 기록하고 DB에서 같은 ID를 조회합니다.</li></ol>
+<p>예제는 실제 게임 동작이 아닌 표본 로그입니다. payload.is_test=true, payload.test_run_id로 구분합니다. 잘못된 JWT로 거절된 요청은 게임 로그 테이블에 저장되지 않습니다. 현재 본문 재전송은 같은 ID를 유지하며, 새 본문 생성은 새 ID를 만듭니다.</p>
+<h3 id="guide-h29">5.2 부하 테스트</h3>
+<p>전송 속도는 경과 시간 기준으로 제어합니다. 짧은 타이머 지연은 <code>TestClient.LoadTest.CatchUpWindowMs</code>(기본 100ms, 허용 10~1000ms) 구간까지 보충하고, 이를 넘긴 발생기 지연이나 동시 요청 상한으로 놓친 전송은 버립니다. 순간적으로 여러 요청이 시작될 수 있으며 매 밀리초 균등 전송을 보장하지 않습니다. 실제 전송 요청/초는 준비·종료 응답 대기를 제외한 전송 구간 기준, 완료 요청/초는 전체 실행 시간 기준입니다. 화면과 결과 HTML에서 두 비율 및 미전송 원인을 확인하세요.</p>
+<p>화면에서 먼저 <strong>전체 초당 요청 수·요청당 로그 개수·테스트 시간·가상 사용자 수</strong>를 정하고 전송 목표 미리 보기를 확인합니다. 앱 ID와 로그 예제는 보낼 데이터에서 선택합니다. 동시 요청 상한·전체 요청 수 제한·종료 후 응답 대기·연속 오류 중지·인증 모드·압축은 접힌 <strong>고급 설정</strong>에 있습니다. 고급 설정을 접어도 제한은 적용됩니다. 요청 수 제한으로 시간이 끝나기 전에 종료될 수 있으면 목표 아래에 경고가 표시되며, 실행 중 동시 요청 상한으로 건너뛴 전송 기회는 결과에서 강조합니다.</p>
+<p>부하 옵션의 초기값과 허용 범위는 <strong>테스트 클라이언트의</strong> <code>tools/LogTestClient/appsettings.json</code>에서 관리합니다. 로그 서버의 appsettings와는 별개입니다.</p>
+<p><code>TestClient.LoadTest.Inputs</code>의 각 항목은 <code>Default</code>(화면 초기값), <code>Min</code>(최솟값), <code>Max</code>(최댓값)로 구성됩니다. <code>Users</code>는 가상 사용자 수, <code>Rate</code>는 전체 목표 요청/초, <code>Concurrency</code>는 동시 요청 수, <code>DurationSeconds</code>는 전송 시간(초), <code>MaxRequests</code>는 전체 요청 수, <code>EventsPerRequest</code>는 요청당 이벤트 수, <code>StopAfterErrors</code>는 연속 오류 중지 기준, <code>DrainSeconds</code>는 종료 유예(초)입니다. <code>TestClient.LoadTest.MaxTotalEvents</code>는 최대 요청 수 × 요청당 이벤트 수의 상한입니다.</p>
+<p>설정 변경 후 테스트 클라이언트를 재시작하고 화면을 새로 고치세요. 화면 입력 범위와 서버 측 검증에 같은 값이 적용됩니다. 최솟값은 1 이상이고 초기값은 범위 안에 있어야 합니다. 상한을 높이면 메모리 사용과 DB 부하가 늘며, 로그 서버 자체의 요청 제한은 그대로 적용됩니다. 설정한 요청/초는 실제 전송률을 보장하지 않습니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정</th><th scope="col">의미</th></tr></thead><tbody><tr><td>가상 사용자 수</td><td>순환할 사용자 ID 수. 전송 속도에 곱하지 않음</td></tr><tr><td>전체 요청/초</td><td>모든 사용자 합계 목표 HTTP 요청 수</td></tr><tr><td>동시 요청 상한</td><td>동시에 응답을 기다리는 최대 요청 수</td></tr><tr><td>전송 시간·최대 요청 수</td><td>신규 전송을 끝내는 조건</td></tr><tr><td>요청당 이벤트 수</td><td>HTTP 요청 하나에 담는 게임 로그 수</td></tr><tr><td>종료 유예 시간</td><td>신규 전송 종료 후 진행 중 요청을 기다리는 시간</td></tr></tbody></table></div>
+<p>명목 로그 수 = min(전체 요청/초 × 전송 시간, 최대 요청 수) × 요청당 이벤트 수입니다. 예를 들어 전체 10요청/초 × 30초 × 7이벤트는 최대 요청 수가 300 이상일 때 명목상 2,100로그입니다.</p>
+<p>동시 요청 상한에 도달하면 전송 기회를 건너뛰므로 실제 전송량은 목표보다 적을 수 있습니다. 사용자 1,000명이어도 명목 수량에 1,000을 다시 곱하지 않습니다.</p>
+<p>한 번에 한 작업만 실행합니다. 다음은 현재 <code>tools/LogTestClient/appsettings.json</code>의 값이며 프로그램에 고정된 성능 한도가 아닙니다. 파일을 변경하면 아래 표보다 실제 설정 파일이 우선합니다. 로그 서버 자체의 제한은 별도로 적용됩니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정 키 (Inputs 아래)</th><th scope="col">화면 항목</th><th scope="col">Default</th><th scope="col">Min~Max</th><th scope="col">의미·주의사항</th></tr></thead><tbody><tr><td>Users</td><td>가상 사용자 수</td><td>20</td><td>1~1000</td><td>순환해서 사용할 사용자 ID 개수. 연결 수가 아니며 전송 속도에 곱하지 않습니다. 서버의 사용자별 속도 제한을 고려합니다.</td></tr><tr><td>Rate</td><td>전체 초당 요청 수</td><td>10</td><td>1~1000</td><td>모든 사용자 합계 목표 HTTP 요청/초. 목표 로그/초는 이 값 × EventsPerRequest입니다. 실제 전송 속도는 결과에서 확인합니다.</td></tr><tr><td>EventsPerRequest</td><td>요청당 로그 개수</td><td>7</td><td>1~100</td><td>HTTP 요청 하나에 넣을 이벤트 수. 서버의 max_events·max_body_bytes·이벤트별 payload 크기 제한도 만족해야 합니다.</td></tr><tr><td>DurationSeconds</td><td>테스트 시간 (초)</td><td>30</td><td>1~3600</td><td>사용자별 토큰 준비 후 신규 요청을 보내는 시간. 종료 응답 대기 때문에 전체 실행 시간은 더 길어질 수 있습니다.</td></tr><tr><td>Concurrency</td><td>동시 요청 상한</td><td>10</td><td>1~1000</td><td>동시에 응답을 기다리는 최대 요청 수. 도달하면 전송 기회를 건너뛰며 보충하지 않습니다. 스레드 수나 초당 전송량이 아닙니다.</td></tr><tr><td>MaxRequests</td><td>전체 요청 수 제한</td><td>300</td><td>1~1000000</td><td>실행에서 실제로 전송할 HTTP 요청 수의 상한. 도달하면 시간이 남아 있어도 신규 전송을 끝냅니다. 로그 개수와 구분합니다.</td></tr><tr><td>DrainSeconds</td><td>종료 후 응답 대기 (초)</td><td>10</td><td>1~120</td><td>신규 전송 종료 후 이미 보낸 요청을 기다리는 유예 시간. 초과하면 취소하고 drain_timeout으로 집계하지만 서버 저장 여부는 미확인입니다.</td></tr><tr><td>StopAfterErrors</td><td>연속 오류 중지 기준</td><td>50</td><td>1~10000</td><td>완료 순서에서 연속 실패가 이 수에 도달하면 중지합니다. 429·통신 오류도 포함하고 202 응답이면 연속 오류 수를 초기화합니다.</td></tr></tbody></table></div>
+<p><code>Default</code>는 화면을 새로 열 때 채워질 초기값, <code>Min</code>과 <code>Max</code>는 화면과 API가 허용할 입력 범위입니다. 예를 들어 <code>Concurrency.Max</code>를 1000으로 바꿔도 초기값은 10입니다. 실제 실행에서 1000을 쓰려면 화면의 동시 요청 상한을 1000으로 입력하거나 <code>Default</code>도 변경해야 합니다. 실행 중 화면 값을 바꿔도 진행 중 작업에는 적용되지 않습니다.</p>
+<p><code>Inputs</code> 밖의 공통 옵션은 다음과 같습니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">설정 경로</th><th scope="col">현재 값</th><th scope="col">의미·주의사항</th></tr></thead><tbody><tr><td>TestClient.LoadTest.MaxTotalEvents</td><td>9000000</td><td>화면의 MaxRequests × EventsPerRequest 허용 상한. 전송 시간으로 줄여 계산하지 않습니다. 양의 정수이며 코드 허용 최댓값은 2147483647입니다. 설정상 허용과 안전한 메모리 사용량은 별개입니다.</td></tr><tr><td>TestClient.LoadTest.CatchUpWindowMs</td><td>100</td><td>늦게 깨어난 타이머의 전송 기회를 보충할 최대 구간(ms). 10~1000 허용. 크게 하면 순간적으로 몰리는 요청이 늘 수 있습니다. 긴 지연으로 버린 기회는 schedulerSkipped로 표시합니다.</td></tr><tr><td>TestClient.TimeoutSeconds</td><td>30</td><td>HTTP 요청 하나의 응답 본문 수신까지 포함한 제한 시간(초). 코드에서 1~120으로 제한합니다. 전체 테스트 시간이나 종료 유예와 별개이며, 유예 중에도 적용됩니다.</td></tr></tbody></table></div>
+<p>총 이벤트 제한은 예상 전송량과 다릅니다. 예를 들어 화면의 전체 요청 수 제한이 1,000,000이고 요청당 로그가 10개라면, 30초만 실행하더라도 검증값은 10,000,000이므로 현재 MaxTotalEvents 9,000,000을 초과합니다. 먼저 전체 요청 수 제한을 테스트에 필요한 값으로 낮추세요. 결과 이력과 이벤트 ID를 메모리에 보관하므로 상한을 무작정 높이면 도구의 메모리 사용량이 커집니다.</p>
+<p><strong>초당 1,000요청·로그 10,000개를 30초간 보내는 예시</strong></p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">화면 입력</th><th scope="col">값</th></tr></thead><tbody><tr><td>전체 초당 요청 수</td><td>1000</td></tr><tr><td>요청당 로그 개수</td><td>10</td></tr><tr><td>테스트 시간</td><td>30초</td></tr><tr><td>가상 사용자 수</td><td>1000</td></tr><tr><td>동시 요청 상한 (고급)</td><td>1000</td></tr><tr><td>전체 요청 수 제한 (고급)</td><td>30000</td></tr><tr><td>종료 후 응답 대기 (고급)</td><td>10초</td></tr><tr><td>연속 오류 중지 기준 (고급)</td><td>50</td></tr></tbody></table></div>
+<p>인증 모드는 사용자별 정상 JWT를 사용합니다. 목표는 300,000이벤트이며 MaxTotalEvents는 300,000 이상이어야 합니다. 현재 설정 9,000,000이면 통과합니다. 동시 요청 1000은 이 예시의 값이지 모든 환경에서 권장하는 값은 아닙니다. 낮은 부하부터 올리며 응답 지연과 오류를 확인하세요. 시간과 요청 수 중 먼저 도달한 조건으로 종료하므로 목표 수량이 정확히 전부 전송되는 것은 아닙니다.</p>
+<p>앱 ID는 로그 서버가 허용하는 양수 INT 값, 로그 예제는 전송할 이벤트 종류입니다. 정상 JWT는 선택한 로그 서버 설정 파일로 사용자별 생성하며 단건 전송 화면의 토큰을 사용하지 않습니다. 테스트 토큰 만료 시각은 발급 시점에 테스트 시간 + 종료 유예 + 5분을 더해 정합니다. JWT 없음·잘못된 JWT 모드는 인증 오류 확인용으로, 정상 저장 부하 테스트와 구분합니다. gzip은 요청 본문을 압축하지만 로그 개수는 바꾸지 않으며 서버의 압축 해제 후 크기 제한도 적용됩니다.</p>
+<p>설정 파일을 변경했다면 테스트 클라이언트를 재시작하고 화면에서 Ctrl+F5로 새로고침하세요. <code>http://127.0.0.1:8083/api/load/settings</code>에서 실행 중인 도구의 적용값을 확인할 수 있습니다(도구 포트를 변경했다면 주소도 변경). 화면이 이전 상한을 표시하면 재시작과 새로고침 여부를 먼저 확인합니다. 설정 파일을 바꾸는 것과 화면에서 이번 실행 값을 바꾸는 것은 별개입니다.</p>
+<p>시간·요청 수·오류 한도 또는 수동 중지에 도달하면 신규 전송을 끝내고 기본 10초(1~120초 설정) 동안 응답을 기다립니다. drain_timeout은 종료 유예 초과이며 실제 통신 오류와 구분합니다. 완료 후 결과 HTML을 다운로드하세요. 다음 실행·도구 종료 전에 저장하지 않으면 결과를 잃을 수 있습니다.</p>
+<p>테스트 자체가 DB에 데이터를 기록합니다. 운영 DB에서 연습하지 않으며 결과의 202 건수만으로 DB 반영을 확정하지 않습니다.</p>
+<h3 id="guide-h30">5.3 DB와 Metabase</h3>
+<p>기본 DB는 game_logs, 테이블은 game_event_log입니다. DB 이름은 설정 가능하지만 테이블명은 코드에 고정되어 있습니다. 여러 로그 서버가 같은 호환 테이블을 사용할 수 있습니다.</p>
+<p>app_id는 양수 INT, user_id는 양수 BIGINT입니다. 서버는 시작 시 필수 컬럼을 확인하며 테이블 구조를 자동 변경하지 않습니다. 호환되지 않는 테이블은 DB·전체 스풀을 백업하고 스키마를 검토한 뒤 사용하세요. 스풀은 원본 형식을 보존하며 손상되거나 해석할 수 없는 파일은 corrupt로 격리합니다.</p>
+<p>파티션은 UTC received_at의 YEARWEEK(received_at,3) % 100 기준 1~53입니다. 연도가 바뀌어도 같은 파티션에 계속 쌓이며 자동 만료·삭제는 없습니다. 주차 파티션 삭제는 여러 연도의 해당 주 데이터를 함께 삭제할 수 있습니다.</p>
+<p>Metabase에서 MySQL 로그 DB를 <strong>읽기 전용 계정</strong>으로 연결하고 새 SQL 질문을 만듭니다. 아래처럼 게임·시간·요청 범위를 좁혀 실제 반영을 확인할 수 있습니다.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-28">복사</button></div><pre tabindex="0"><code id="code-28">SELECT received_at, user_id, event_type, event_id, request_id
+FROM game_event_log
+WHERE app_id = 1
+  AND received_at &gt;= &#39;2026-09-17 00:00:00&#39;
+  AND received_at &lt;  &#39;2026-09-18 00:00:00&#39;
+  AND request_id = &#39;0123456789abcdef0123456789abcdef&#39;
+ORDER BY received_at, id;</code></pre></div>
+<p>날짜는 UTC 예시이고 request_id는 전송 결과의 실제 값으로 변경합니다. 스풀 복구가 끝나기 전에는 집계가 적을 수 있습니다. 총 행 수 대신 수락된 eventId가 DB에 있는지 대조하고 중복 행은 별도로 구분합니다.</p>
+<p>Metabase 설치·MySQL 연결은 5.4절, DAU·아이템 판매·강화 등 운영 통계와 SQL은 5.5절을 참고하세요. 부하 테스트 실행별 조회는 docs/metabase-test-queries.sql과 docs/metabase-test-guide.md에 별도로 정리되어 있습니다.</p>
+<h3 id="guide-h31">5.4 Metabase 간단 실행·게임 DB 연결</h3>
+<p>Metabase는 MySQL의 게임 로그를 조회·집계하는 별도 웹 도구입니다. 먼저 Docker로 실행한 뒤 웹 화면에서 게임 DB를 연결하면 통계 예제를 사용할 수 있습니다. 간단 실행에는 Compose 파일, metabase.env, MB_DB_* 또는 버전 입력 절차가 필요하지 않습니다.</p>
+<h4 id="guide-h32">Docker로 간단 실행</h4>
+<p>Docker Engine이 실행 중인 환경에서 다음 명령을 사용합니다. 같은 이름의 컨테이너가 이미 있으면 다시 만들지 말고 docker start metabase로 시작하세요. <a href="https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker" target="_blank" rel="noopener noreferrer">공식 Docker 실행 안내 ↗</a></p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-29">복사</button></div><pre tabindex="0"><code id="code-29">docker run -d --name metabase -p 127.0.0.1:3000:3000 metabase/metabase</code></pre></div>
+<p>브라우저에서 http://localhost:3000/setup으로 접속해 관리자 계정을 만들고 아래 게임 DB 연결로 진행합니다. 초기화에는 시간이 걸릴 수 있습니다. 로그나 상태를 확인할 때만 다음 명령을 사용하세요.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-30">복사</button></div><pre tabindex="0"><code id="code-30">docker logs --tail 100 metabase
+curl -fsS http://localhost:3000/api/health
+# 종료 / 다시 시작
+docker stop metabase
+docker start metabase</code></pre></div>
+<p>이 명령은 로컬 접속만 허용합니다. 원격 서버에서는 SSH 포트 전달 또는 접근 제한된 HTTPS 프록시를 사용하세요. MB_JETTY_HOST/PORT를 지정하지 않아도 기본 웹 포트 3000으로 실행합니다.</p>
+<p><strong>간단 실행은 Metabase 자체 설정을 내장 H2 DB에 저장합니다.</strong> 별도 저장소 연결이 없는 이 예제에서 컨테이너를 삭제하면 질문·대시보드·사용자·DB 연결 설정을 잃을 수 있습니다. stop/start는 같은 컨테이너를 유지하지만 삭제·재생성은 다릅니다. 분석 대상 game_logs의 로그를 삭제한다는 뜻은 아닙니다. 지속 운영과 설정 보존에는 5.6절의 MySQL 설정 저장소를 사용하세요.</p>
+<h4 id="guide-h33">게임 DB 읽기 전용 계정</h4>
+<p>game_logs에 SELECT 권한이 있는 계정으로 연결합니다. 이미 계정이 준비되어 있으면 생성 단계는 생략하세요. DB 관리자가 실행하는 예시이며 HOST_FROM_METABASE와 비밀번호는 실제 값으로 바꿉니다. 필요한 출발지 범위만 허용하고 방화벽도 제한하세요.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-31">복사</button></div><pre tabindex="0"><code id="code-31">CREATE USER &#39;metabase_reader&#39;@&#39;HOST_FROM_METABASE&#39; IDENTIFIED BY &#39;REPLACE_WITH_READER_PASSWORD&#39;;
+GRANT SELECT ON game_logs.* TO &#39;metabase_reader&#39;@&#39;HOST_FROM_METABASE&#39;;</code></pre></div>
+<p>게임 DB 주소는 Metabase 컨테이너에서 접근할 수 있어야 합니다. localhost는 Metabase 컨테이너 자신입니다. MySQL이 같은 Docker 호스트에 포트를 게시한 경우, 처음 만들 때 다음처럼 호스트 별칭을 추가할 수 있습니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-32">복사</button></div><pre tabindex="0"><code id="code-32">docker run -d --name metabase \
+  --add-host=host.docker.internal:host-gateway \
+  -p 127.0.0.1:3000:3000 metabase/metabase</code></pre></div>
+<p>위 두 run 명령 중 네트워크에 맞는 하나만 실행합니다. 이 경우 웹의 DB 연결 주소는 host.docker.internal과 MySQL의 호스트 게시 포트입니다. MySQL이 호스트 loopback에만 포트를 열었다면 컨테이너에서 접근하지 못할 수 있습니다. 같은 사용자 정의 Docker 네트워크로 연결하면 MySQL 컨테이너의 서비스 이름/별칭과 내부 포트를 사용할 수 있습니다. 원격 MySQL은 해당 서버 주소를 사용합니다. 별칭을 추가하려고 설정이 들어 있는 컨테이너를 백업 없이 삭제하지 마세요.</p>
+<h4 id="guide-h34">게임 로그 연결·질문 저장</h4>
+<ol start="1"><li>관리자 화면의 데이터베이스 추가에서 MySQL을 선택합니다.</li><li>game_logs DB와 metabase_reader 계정을 입력합니다. 이 연결은 분석 대상 게임 DB 연결입니다. 서버 간 통신은 환경에 맞게 TLS를 설정합니다.</li><li>새 SQL 질문을 만들고 아래 쿼리 중 하나를 붙여넣습니다. SQL 전체 묶음을 한 질문에 실행하지 않습니다.</li><li>app_id 변수는 숫자, start_date와 end_date는 기본 날짜 변수로 설정합니다. 필드 필터가 아닙니다. 예: app_id=1, start_date=2026-09-01, end_date=2026-10-01.</li><li>결과를 실행한 뒤 아래 권장 차트로 저장하고 &#39;게임 운영&#39; 대시보드에 추가합니다. 대시보드의 앱 ID·시작일·종료일 필터를 각 질문의 변수에 연결합니다. 종료일은 포함하지 않습니다.</li></ol>
+<p><a href="https://www.metabase.com/docs/latest/databases/connections/mysql" target="_blank" rel="noopener noreferrer">MySQL 연결 ↗</a>, <a href="https://www.metabase.com/docs/latest/questions/native-editor/sql-parameters" target="_blank" rel="noopener noreferrer">SQL 변수 설정 ↗</a>을 참고하세요. 질문·대시보드를 자동 설치하는 기능은 이 프로젝트에 포함하지 않습니다.</p>
+<h3 id="guide-h35">5.5 게임 운영 통계 예제</h3>
+<p>아래는 MySQL 8 이상에서 사용하는 SELECT 예제입니다. 로그 DB에 뷰·테이블을 새로 만들지 않습니다. 단순 요청 건수와 운영 지표의 의미를 구분하세요.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">질문</th><th scope="col">지표 정의</th><th scope="col">차트</th></tr></thead><tbody><tr><td>로그인 기준 DAU</td><td>하루에 login 성공 로그를 기록한 고유 사용자</td><td>날짜별 선 그래프</td></tr><tr><td>아이템 판매</td><td>성공한 상점 구매의 수량 합계·구매자·사용 재화</td><td>아이템별 표/막대</td></tr><tr><td>아이템 획득</td><td>획득 경로·아이템별 지급 수량</td><td>경로별 막대</td></tr><tr><td>강화 성공률</td><td>성공 건수 ÷ 성공·실패 결과가 확정된 시도 수</td><td>강화 전 레벨별 표</td></tr><tr><td>메일 보상 수령</td><td>보상 아이템별 수령 건수·고유 사용자·수량</td><td>아이템별 표</td></tr></tbody></table></div>
+<p>공통 기준: received_at은 UTC 저장, 날짜 표시는 한국 시간(UTC+9), 시작일 포함·종료일 제외입니다. 입력 날짜를 UTC 경계로 바꾸므로 Metabase 화면에서 다시 9시간을 더하지 않습니다. client_time 기준 행동일 통계가 아니라 서버 수신일 통계입니다. 스풀 복구가 늦으면 과거 날짜의 집계도 나중에 바뀝니다. 로그가 없는 날짜는 행이 나오지 않으며 누락과 0은 구분합니다.</p>
+<p><strong>start_date와 end_date에는 한국 시간(KST, UTC+9) 기준 날짜를 입력하세요. UTC로 직접 변환해서 입력하지 마세요.</strong> 이 절의 SQL이 입력 날짜에서 9시간을 빼 UTC 조회 경계로 변환합니다. 종료일은 조회에 포함되지 않으므로 마지막으로 조회할 날짜의 다음 날을 입력합니다.</p>
+<p>예를 들어 한국 시간 <strong>2026년 9월 22일 하루</strong>를 조회할 때는 다음과 같이 입력합니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">필터</th><th scope="col">입력값</th></tr></thead><tbody><tr><td>start_date</td><td>2026-09-22</td></tr><tr><td>end_date</td><td>2026-09-23</td></tr></tbody></table></div>
+<p>실제 DB 조회 범위는 UTC <code>2026-09-21 15:00:00</code> 이상, <code>2026-09-22 15:00:00</code> 미만입니다. DAU의 표시 날짜는 SQL에서 received_at에 9시간을 더해 한국 날짜로 묶습니다. 이 입력 규칙은 아래 5.5절의 통계 SQL에 공통으로 적용됩니다.</p>
+<p>기본은 payload.is_test=true인 로그를 제외합니다. 현재 웹 테스트 예제는 이 값이 true이므로 결과가 비어 있는 것이 정상입니다. 테스트 DB에서 연습할 때만 해당 필터를 제거하거나 true 조건으로 바꾼 별도 질문을 저장하세요. 운영 질문에는 테스트 제외 조건을 유지합니다.</p>
+<p>수량 합계 쿼리는 app_id·event_id별로 범위 안의 첫 행만 사용합니다. SDK는 같은 이벤트 재전송 시 eventId를 유지하고 다른 이벤트에는 새 ID를 발급해야 합니다. 서로 다른 ID로 재발생한 같은 거래, 조회 범위를 넘는 중복, 같은 ID인데 내용이 다른 충돌은 이 SQL만으로 해결하지 못합니다. 정산·환불·현금 매출은 클라이언트 로그만 믿지 말고 서버가 확정한 거래 데이터와 대조하세요.</p>
+<h4 id="guide-h36">A. 로그인 기준 DAU</h4>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-33">복사</button></div><pre tabindex="0"><code id="code-33">SELECT DATE(received_at + INTERVAL 9 HOUR) AS log_date,
+       COUNT(DISTINCT user_id) AS login_dau
+FROM game_event_log
+WHERE app_id = {{app_id}}
+  AND received_at &gt;= CAST({{start_date}} AS DATETIME) - INTERVAL 9 HOUR
+  AND received_at &lt; CAST({{end_date}} AS DATETIME) - INTERVAL 9 HOUR
+  AND event_type = &#39;login&#39;
+  AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.result&#39;)) = &#39;success&#39;
+  AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.is_test&#39;)), &#39;false&#39;) &lt;&gt; &#39;true&#39;
+GROUP BY log_date
+ORDER BY log_date;</code></pre></div>
+<p>이것은 로그인 기준 DAU입니다. 같은 사용자가 같은 날 여러 번 로그인해도 한 명으로 집계하며 실패 로그인은 제외합니다. 인증 로그(auth_success)는 이 지표에 사용하지 않습니다. 날짜가 바뀌어도 로그인 상태를 유지하며 활동한 사용자는 빠질 수 있습니다. 실제 활동 DAU가 필요하면 게임 팀이 활동 이벤트 목록을 정하고 event_type과 result 조건을 해당 이벤트 규격에 맞춰 작성하세요. 일별 DAU 합계는 MAU가 아닙니다. 로그인 기준 월간 고유 사용자는 같은 로그인 성공 조건으로 월 전체에서 COUNT(DISTINCT user_id)를 계산합니다.</p>
+<h4 id="guide-h37">B. 아이템 판매 수량·구매자·사용 재화</h4>
+<p>여기서 판매는 <strong>상점이 유저에게 판매한 성공 구매</strong>입니다. 유저가 아이템을 되파는 행위는 별도 이벤트로 정의하세요. 테스트 클라이언트의 &#39;상점 아이템 구매&#39;를 선택하면 item_purchase 예제를 전송할 수 있습니다. SDK에서도 다음 형태로 기록합니다. 이벤트명은 요청의 type이며 DB의 event_type으로 저장됩니다. 기존 로그 API나 테이블 변경은 필요하지 않습니다.</p>
+<div class="code-block"><div class="code-bar"><span>json</span><button type="button" class="copy" data-code="code-34">복사</button></div><pre tabindex="0"><code id="code-34">{
+  &quot;eventId&quot;: &quot;0123456789abcdef0123456789abcdef&quot;,
+  &quot;type&quot;: &quot;item_purchase&quot;,
+  &quot;payload&quot;: {
+    &quot;transaction_id&quot;: &quot;order-20260921-0001&quot;,
+    &quot;item_id&quot;: 1001,
+    &quot;quantity&quot;: 3,
+    &quot;currency&quot;: &quot;gold&quot;,
+    &quot;total_price&quot;: 300,
+    &quot;result&quot;: &quot;success&quot;,
+    &quot;is_test&quot;: true
+  }
+}</code></pre></div>
+<p>위는 events 배열에 넣는 단일 이벤트 예시입니다. app_id·requestId·Bearer 토큰을 포함한 전체 요청 규격은 4절을 따릅니다. eventId는 그대로 재사용하지 말고 새 이벤트마다 발급합니다. quantity는 양의 정수, total_price는 해당 행 전체의 결제 금액(단가 아님), currency는 재화 종류입니다. 한 거래의 여러 상품은 상품별로 다른 eventId를 보내고 transaction_id로 묶습니다. 구매 이벤트 수는 주문 수와 다르며 환불은 이 예제에서 차감하지 않습니다.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-35">복사</button></div><pre tabindex="0"><code id="code-35">WITH ranked AS (
+  SELECT user_id, payload,
+         ROW_NUMBER() OVER (PARTITION BY app_id, event_id ORDER BY received_at, id) AS rn
+  FROM game_event_log
+  WHERE app_id = {{app_id}}
+    AND received_at &gt;= CAST({{start_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND received_at &lt; CAST({{end_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND event_type = &#39;item_purchase&#39;
+    AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.is_test&#39;)), &#39;false&#39;) &lt;&gt; &#39;true&#39;
+), sales AS (
+  SELECT user_id,
+         JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.item_id&#39;)) AS item_id,
+         JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.currency&#39;)) AS currency,
+         CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.quantity&#39;)) AS UNSIGNED) AS quantity,
+         CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.total_price&#39;)) AS DECIMAL(20,2)) AS total_price
+  FROM ranked WHERE rn = 1
+    AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.result&#39;)) = &#39;success&#39;
+    AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.quantity&#39;)) REGEXP &#39;^[1-9][0-9]{0,8}$&#39;
+    AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.total_price&#39;)) REGEXP &#39;^[0-9]{1,16}([.][0-9]{1,2})?$&#39;
+)
+SELECT item_id, currency, COUNT(*) AS purchase_events,
+       COUNT(DISTINCT user_id) AS buyers, SUM(quantity) AS sold_quantity,
+       SUM(total_price) AS currency_spent
+FROM sales
+WHERE item_id IS NOT NULL AND currency IS NOT NULL
+GROUP BY item_id, currency
+ORDER BY sold_quantity DESC;</code></pre></div>
+<p>quantity=3인 이벤트 하나는 판매 건수 1, 판매 수량 3입니다. gold·gem·KRW를 합쳐 단일 금액으로 표시하지 마세요. 이 쿼리는 currency별로 분리하며 게임 재화 사용량을 현금 매출이라고 표시하지 않습니다.</p>
+<h4 id="guide-h38">C. 획득 경로별 아이템 지급량</h4>
+<p>현재 item_acquire 예제의 item_id·quantity·source 필드를 사용합니다. source=stage_reward, mail, shop 등 팀 내 이름을 통일하세요. 메일/구매 로그와 item_acquire가 같은 지급을 각각 기록할 수 있으므로 두 이벤트의 수량을 합산하면 이중 집계됩니다.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-36">복사</button></div><pre tabindex="0"><code id="code-36">WITH ranked AS (
+  SELECT payload, ROW_NUMBER() OVER (PARTITION BY app_id, event_id ORDER BY received_at, id) AS rn
+  FROM game_event_log
+  WHERE app_id = {{app_id}}
+    AND received_at &gt;= CAST({{start_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND received_at &lt; CAST({{end_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND event_type = &#39;item_acquire&#39;
+    AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.is_test&#39;)), &#39;false&#39;) &lt;&gt; &#39;true&#39;
+)
+SELECT JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.item_id&#39;)) AS item_id,
+       JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.source&#39;)) AS source,
+       SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.quantity&#39;)) AS UNSIGNED)) AS acquired_quantity
+FROM ranked
+WHERE rn = 1
+  AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.quantity&#39;)) REGEXP &#39;^[1-9][0-9]{0,8}$&#39;
+GROUP BY item_id, source
+ORDER BY acquired_quantity DESC;</code></pre></div>
+<h4 id="guide-h39">D. 아이템·강화 전 레벨별 성공률</h4>
+<p>현재 item_enhance의 item_id·level_before·result를 사용합니다. result는 success 또는 failure로 통일한 예시입니다. 테스트 클라이언트의 &#39;아이템 강화&#39;와 &#39;아이템 강화 실패&#39;는 둘 다 item_enhance로 기록하고 result만 구분합니다. 이 표본의 성공률은 게임의 실제 확률 검증 결과가 아닙니다. 취소·결과 미정은 분모에서 제외합니다.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-37">복사</button></div><pre tabindex="0"><code id="code-37">WITH ranked AS (
+  SELECT payload, ROW_NUMBER() OVER (PARTITION BY app_id, event_id ORDER BY received_at, id) AS rn
+  FROM game_event_log
+  WHERE app_id = {{app_id}}
+    AND received_at &gt;= CAST({{start_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND received_at &lt; CAST({{end_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND event_type = &#39;item_enhance&#39;
+    AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.is_test&#39;)), &#39;false&#39;) &lt;&gt; &#39;true&#39;
+), attempts AS (
+  SELECT JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.item_id&#39;)) AS item_id,
+         CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.level_before&#39;)) AS UNSIGNED) AS level_before,
+         JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.result&#39;)) AS result
+  FROM ranked WHERE rn = 1
+    AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.level_before&#39;)) REGEXP &#39;^[0-9]{1,4}$&#39;
+)
+SELECT item_id, level_before, COUNT(*) AS attempts,
+       SUM(result = &#39;success&#39;) AS successes,
+       ROUND(100.0 * SUM(result = &#39;success&#39;) / NULLIF(COUNT(*), 0), 2) AS success_pct
+FROM attempts WHERE result IN (&#39;success&#39;, &#39;failure&#39;)
+GROUP BY item_id, level_before
+ORDER BY item_id, level_before;</code></pre></div>
+<p>success_pct는 이미 0~100 값이므로 Metabase에서 다시 100배 하는 백분율 서식을 적용하지 않습니다. 시도 수가 적은 구간은 성공률만으로 판단하지 마세요.</p>
+<h4 id="guide-h40">E. 메일 보상 수령 현황</h4>
+<p>mail_receive는 메일 도착이 아니라 보상 수령 완료로 정의합니다. reward_item_id별로 나눠 서로 다른 아이템 수량을 섞지 않습니다. 이 쿼리만으로는 미수령 수나 수령률을 알 수 없습니다. 수령률에는 별도의 발송 대상/지급 대상 데이터가 필요합니다.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-38">복사</button></div><pre tabindex="0"><code id="code-38">WITH ranked AS (
+  SELECT user_id, payload, ROW_NUMBER() OVER (PARTITION BY app_id, event_id ORDER BY received_at, id) AS rn
+  FROM game_event_log
+  WHERE app_id = {{app_id}}
+    AND received_at &gt;= CAST({{start_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND received_at &lt; CAST({{end_date}} AS DATETIME) - INTERVAL 9 HOUR
+    AND event_type = &#39;mail_receive&#39;
+    AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.is_test&#39;)), &#39;false&#39;) &lt;&gt; &#39;true&#39;
+)
+SELECT JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.reward_item_id&#39;)) AS reward_item_id,
+       COUNT(*) AS received_events, COUNT(DISTINCT user_id) AS receivers,
+       SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.reward_quantity&#39;)) AS UNSIGNED)) AS reward_quantity
+FROM ranked
+WHERE rn = 1 AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.result&#39;)) = &#39;success&#39;
+  AND JSON_UNQUOTE(JSON_EXTRACT(payload, &#39;$.reward_quantity&#39;)) REGEXP &#39;^[1-9][0-9]{0,8}$&#39;
+GROUP BY reward_item_id
+ORDER BY received_events DESC;</code></pre></div>
+<h4 id="guide-h41">대시보드 구성·수치 검증</h4>
+<p>상단에 앱 ID·시작일·종료일 필터, 첫 줄에 로그인 기준 DAU 추이, 다음 줄에 판매 수량/구매자 표, 아래에 획득 경로·강화 성공률·메일 수령 표를 배치하면 됩니다. DAU는 날짜별 값이며 여러 날의 합계를 기간 고유 사용자로 표시하지 않습니다. 자동 새로고침은 처음에는 끄고 좁은 기간부터 확인하세요.</p>
+<p>테스트 클라이언트에서 구매·강화 실패를 포함한 9종의 예제를 선택할 수 있습니다. 전체 혼합은 요청 안에서 예제 목록 첫 항목부터 순서대로 선택하므로 9종을 모두 포함하려면 요청당 이벤트 수를 9 이상으로 지정합니다. 부하 테스트의 요청당 이벤트 기본값은 7입니다. 특정 종류만 시험하려면 해당 예제를 직접 선택하세요. 모든 자동 예제는 is_test=true입니다.</p>
+<p>검증용 테스트 DB에서 같은 eventId로 판매 quantity=3을 두 번 저장하면 판매 수량 3, 다른 eventId로 quantity=2를 추가하면 5가 나오는지 대조합니다. 재전송 시험은 새 예제를 생성하지 말고 기존 요청 JSON의 ID를 유지합니다. 같은 날 동일 유저의 로그인 성공 두 건은 DAU 1이며, 로그인 실패만 있거나 인증 로그만 있는 사용자는 포함하지 않습니다. 강화 성공 1·실패 1은 50%가 되어야 합니다. 이때 테스트 데이터 필터를 시험용 질문에서만 조정하세요. 자정 경계와 통화별 분리도 확인합니다.</p>
+<p>SQL은 payload 형식이 계약에 맞는 로그를 기준으로 합니다. 일부 잘못된 숫자는 제외하지만 완전한 데이터 검증기는 아니므로 누락/null 항목과 원본 표본도 확인하세요. 클라이언트 로그는 위조·누락될 수 있습니다. 신규 사용자 수에는 가입 완료 이벤트, 잔존율에는 가입 코호트와 활동 이벤트, 매출에는 확정 결제·환불 데이터가 추가로 필요합니다. 없는 이벤트로 해당 수치를 추정하지 않습니다.</p>
+<p>범위는 app_id·received_at으로 제한합니다. JSON 집계/중복 제거는 많은 행을 읽을 수 있으며 기존 주차 파티션만으로 빠른 조회를 보장하지 않습니다. 빈번한 장기간 조회는 집계 테이블이나 읽기 전용 복제본을 검토하고, 운영 DB에서 부하 테스트와 무거운 대시보드를 동시에 돌리지 마세요. 운영 사용자에게 필요한 질문/컬렉션만 공개하고 개인정보가 포함된 원본 SQL·CSV 내보내기 권한은 제한합니다.</p>
+<p>Metabase 설치와 실제 MySQL 통계 결과는 사용할 환경에서 검증해야 합니다. 부하 테스트 전용 쿼리는 docs/metabase-test-queries.sql을 사용하고 운영 통계와 분리하세요.</p>
+<h3 id="guide-h42">5.6 Metabase 지속 운영 설정 (선택)</h3>
+<p>질문·대시보드를 보존하며 지속 운영할 때 사용하는 설정입니다. 간단 실행과 통계 연습에는 이 절의 Compose·환경 파일·버전 입력 절차가 필요하지 않습니다. 여기서는 Metabase 설정 저장소를 MySQL로 지정합니다. 분석 대상 game_logs와 구분하세요.</p>
+<p>간단 실행으로 만든 질문·대시보드를 유지하려면 먼저 H2 데이터를 백업하고 <a href="https://www.metabase.com/docs/latest/installation-and-operation/migrating-from-h2" target="_blank" rel="noopener noreferrer">공식 H2 이관 절차 ↗</a>를 따라야 합니다. MB_DB_*를 지정하는 것만으로 기존 내용이 옮겨지지는 않습니다. 이관 확인 전에 간단 실행 컨테이너를 삭제하지 마세요. 같은 3000 포트를 사용하므로 실행 중인 Metabase를 먼저 정상 종료합니다.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">DB</th><th scope="col">용도</th><th scope="col">Metabase 계정 권한</th></tr></thead><tbody><tr><td>metabase_app</td><td>질문·대시보드·사용자·연결 정보 저장</td><td>해당 DB의 테이블 생성·변경·읽기·쓰기</td></tr><tr><td>game_logs</td><td>분석할 게임 로그</td><td>SELECT만 허용</td></tr></tbody></table></div>
+<p>두 DB를 같은 MySQL 인스턴스에 둘 수 있지만 계정은 분리합니다. Metabase 설정 저장소도 MySQL을 사용하며, 로그 DB를 설정 저장소로 지정하지 않습니다. 공식 문서는 현재 설정 저장소로 MySQL 8.4 이상을 권장하고 utf8mb4를 요구합니다. 설치 버전의 지원 범위를 확인하세요. <a href="https://www.metabase.com/docs/latest/installation-and-operation/configuring-application-database" target="_blank" rel="noopener noreferrer">설정 DB 안내 ↗</a></p>
+<h4 id="guide-h43">DB 준비</h4>
+<p>DB 관리 권한으로 다음을 실행합니다. 비밀번호와 접속 출발지 HOST_FROM_METABASE를 실제 환경에 맞게 바꾸세요. Docker에서는 출발지가 컨테이너/네트워크 주소일 수 있습니다. 모든 호스트 허용 대신 필요한 범위만 허용하고 방화벽도 제한합니다. 기존 동일 계정이 있으면 새로 만들지 말고 권한을 확인하세요.</p>
+<div class="code-block"><div class="code-bar"><span>sql</span><button type="button" class="copy" data-code="code-39">복사</button></div><pre tabindex="0"><code id="code-39">CREATE DATABASE metabase_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER &#39;metabase_app&#39;@&#39;HOST_FROM_METABASE&#39; IDENTIFIED BY &#39;REPLACE_WITH_APP_PASSWORD&#39;;
+GRANT ALL PRIVILEGES ON metabase_app.* TO &#39;metabase_app&#39;@&#39;HOST_FROM_METABASE&#39;;</code></pre></div>
+<h4 id="guide-h44">MySQL 설정 저장소를 사용하는 Compose</h4>
+<p>Docker Engine·Compose가 설치된 상태를 가정합니다. 별도 작업 폴더에 compose.metabase.yaml과 metabase.env를 직접 작성합니다. 아래 파일은 문서 예제이며 자동 생성되지 않습니다. 로그 서버 Compose에 합칠 필요는 없습니다. 검증할 Metabase OSS 버전 태그를 지정하고 업데이트도 같은 방식으로 버전을 고정합니다. <a href="https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker" target="_blank" rel="noopener noreferrer">Docker 실행 안내 ↗</a></p>
+<div class="code-block"><div class="code-bar"><span>yaml</span><button type="button" class="copy" data-code="code-40">복사</button></div><pre tabindex="0"><code id="code-40">name: game-metabase
+services:
+  metabase:
+    image: metabase/metabase:${METABASE_VERSION:?Metabase OSS 버전 태그를 지정하세요}
+    restart: unless-stopped
+    ports:
+      - &quot;127.0.0.1:3000:3000&quot;
+    env_file:
+      - metabase.env
+    extra_hosts:
+      - &quot;host.docker.internal:host-gateway&quot;
+    logging:
+      driver: json-file
+      options:
+        max-size: &quot;10m&quot;
+        max-file: &quot;5&quot;</code></pre></div>
+<p>metabase.env 예시입니다. MB_DB_HOST는 Metabase 설정 저장용 MySQL 주소입니다. 아래는 같은 Docker 호스트에 게시한 MySQL 포트를 경유하는 예시이며, 3306:3306으로 게시했다면 MB_DB_PORT=3307입니다. 같은 Docker 네트워크에서는 DB 서비스 이름과 내부 포트를 사용할 수 있습니다. 비밀번호는 예시를 그대로 사용하지 마세요.</p>
+<div class="code-block"><div class="code-bar"><span>text</span><button type="button" class="copy" data-code="code-41">복사</button></div><pre tabindex="0"><code id="code-41">MB_DB_TYPE=mysql
+MB_DB_DBNAME=metabase_app
+MB_DB_HOST=host.docker.internal
+MB_DB_PORT=3306
+MB_DB_USER=metabase_app
+MB_DB_PASS=REPLACE_WITH_APP_PASSWORD
+MB_JETTY_HOST=0.0.0.0
+MB_JETTY_PORT=3000</code></pre></div>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-42">복사</button></div><pre tabindex="0"><code id="code-42">chmod 600 metabase.env
+read -r -p &#39;사용할 OSS 버전 태그(v0.…): &#39; METABASE_VERSION
+export METABASE_VERSION
+docker compose -f compose.metabase.yaml config --quiet
+docker compose -f compose.metabase.yaml up -d
+docker compose -f compose.metabase.yaml logs --tail 100 metabase
+curl -fsS http://localhost:3000/api/health
+# 종료할 때도 동일한 METABASE_VERSION 값을 사용합니다.
+docker compose -f compose.metabase.yaml stop metabase</code></pre></div>
+<p>확인 후 계속 사용할 때는 up -d로 다시 실행합니다. 브라우저에서 http://localhost:3000/setup으로 접속해 관리자 계정을 만듭니다. 원격 서버에서는 SSH 포트 전달 또는 접근 제한된 HTTPS 프록시를 사용하고 3000을 인터넷 전체에 공개하지 마세요. metabase.env는 Git에 넣지 않습니다. 질문·대시보드는 metabase_app에 저장되므로 이 DB를 백업해야 합니다. 업그레이드 전에 DB 백업과 이전 이미지 버전을 확보하고, 버전 간 DB 마이그레이션 때문에 이미지 태그만 되돌리는 롤백을 보장하지 않습니다.</p>
+<h4 id="guide-h45">Docker 없이 JAR 서비스로 운영</h4>
+<p>Ubuntu에 설치할 Metabase 버전이 요구하는 JRE를 준비합니다. 현재 공식 문서는 Java 25를 요구하므로 java -version을 확인하고 해당 버전의 지원 JRE를 설치하세요. 검증한 OSS 릴리스의 metabase.jar를 공식 배포처에서 받아 /opt/metabase/metabase.jar에 배치합니다. <a href="https://www.metabase.com/docs/latest/installation-and-operation/running-the-metabase-jar-file" target="_blank" rel="noopener noreferrer">JAR 설치·요구 버전 ↗</a></p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-43">복사</button></div><pre tabindex="0"><code id="code-43">java -version
+sudo useradd --system --home-dir /opt/metabase --shell /usr/sbin/nologin metabase
+sudo install -d -o metabase -g metabase /opt/metabase
+# 다운로드한 파일 위치에서 실행합니다.
+sudo install -m 644 metabase.jar /opt/metabase/metabase.jar
+sudo install -m 600 metabase.env /etc/metabase.env
+sudoedit /etc/metabase.env</code></pre></div>
+<p>이미 전용 사용자가 있으면 useradd는 생략합니다. /etc/metabase.env에는 위와 같은 MB_DB_*를 넣되, MySQL이 같은 Ubuntu 호스트의 게시 포트에 있다면 MB_DB_HOST=127.0.0.1로 지정합니다. 원격 DB는 실제 주소를 사용합니다. JAR 실행에는 Docker 전용 호스트 별칭을 그대로 사용하지 마세요. MB_JETTY_HOST=127.0.0.1로 변경하여 로컬에만 웹 포트를 엽니다.</p>
+<p>/etc/systemd/system/metabase.service를 다음 내용으로 작성합니다.</p>
+<div class="code-block"><div class="code-bar"><span>ini</span><button type="button" class="copy" data-code="code-44">복사</button></div><pre tabindex="0"><code id="code-44">[Unit]
+Description=Metabase game analytics
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=metabase
+Group=metabase
+WorkingDirectory=/opt/metabase
+EnvironmentFile=/etc/metabase.env
+ExecStart=/usr/bin/java --add-opens java.base/java.nio=ALL-UNNAMED -jar /opt/metabase/metabase.jar
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=120
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-45">복사</button></div><pre tabindex="0"><code id="code-45">sudo systemctl daemon-reload
+sudo systemctl enable --now metabase
+sudo systemctl status metabase
+sudo journalctl -u metabase -n 100 --no-pager
+curl -fsS http://localhost:3000/api/health
+# 필요할 때 정상 종료
+sudo systemctl stop metabase</code></pre></div>
+<p>실제 java 경로가 다르면 ExecStart를 수정합니다. Docker와 JAR 중 한 방식만 선택하고 같은 3000 포트로 동시에 실행하지 않습니다. 서비스 재개는 systemctl start metabase입니다. 설정 DB 백업 원칙은 Docker와 같습니다.</p>
+<h2 id="guide-section-6">6. 배포·운영</h2>
+<p>다음은 직접 실행 파일을 배포하는 경우의 참고 절차입니다. 실제 서비스 구성은 프로젝트에서 결정합니다. Docker 예제는 2.4절의 로컬 개발·테스트 용도로만 제공합니다.</p>
+<h3 id="guide-h47">6.1 빌드 산출물 준비</h3>
+<p>아래는 프레임워크 종속 배포 예시입니다. 빌드 머신은 .NET 10 SDK, 실행 머신은 ASP.NET Core Runtime 10이 필요합니다. <a href="https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-10.0" target="_blank" rel="noopener noreferrer">Microsoft 배포 안내 ↗</a>를 참고하세요.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-46">복사</button></div><pre tabindex="0"><code id="code-46">cd /home/ubuntu/LogServerD
+dotnet publish src/LogServerD/LogServerD.csproj -c Release --self-contained false -o ./publish</code></pre></div>
+<p>publish 전체를 /opt/logserverd에 배치합니다. DLL 하나만 복사하지 마세요. log4net.config가 포함됐는지 확인하고, 서버 JSON과 비밀값은 별도로 /etc/logserverd에 배치합니다.</p>
+<p>예시 경로:</p>
+<div class="code-block"><div class="code-bar"><span>text</span><button type="button" class="copy" data-code="code-47">복사</button></div><pre tabindex="0"><code id="code-47">/opt/logserverd/                  실행 파일·의존 라이브러리·log4net.config
+/etc/logserverd/appsettings.json  배포 환경 설정
+/etc/logserverd/logserverd.env    보호된 환경 변수 파일
+/var/lib/logserverd/              프로세스 작업 디렉터리
+/var/lib/logserverd/logs/         운영 진단 로그
+/var/lib/logserverd/spool/        해당 인스턴스의 영속 볼륨</code></pre></div>
+<p>spool_dir는 운영에서 <code>/var/lib/logserverd/spool</code>처럼 절대 경로 사용을 권장합니다. 디렉터리를 만들기 전에 영속 볼륨의 마운트를 구성하세요. 별도 서비스 계정 logserverd가 실행 파일과 설정을 읽고, 작업 디렉터리/logs/spool에 필요한 쓰기 권한을 가져야 합니다. 실행 파일은 서비스 계정이 수정하지 못하도록 관리하세요.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-48">복사</button></div><pre tabindex="0"><code id="code-48">dotnet --list-runtimes
+findmnt -T /var/lib/logserverd/spool
+df -h /var/lib/logserverd/spool</code></pre></div>
+<p>출력이 의도한 볼륨인지 확인하세요. 디렉터리가 있다는 사실만으로 영속 볼륨이 마운트됐다고 판단하지 않습니다.</p>
+<h3 id="guide-h48">6.2 systemd 서비스 예시</h3>
+<p>서비스 계정·경로·환경 파일을 먼저 준비하고 다음 내용을 /etc/systemd/system/logserverd.service로 등록합니다. dotnet의 실제 위치는 <code>command -v dotnet</code>으로 확인하세요.</p>
+<div class="code-block"><div class="code-bar"><span>ini</span><button type="button" class="copy" data-code="code-49">복사</button></div><pre tabindex="0"><code id="code-49">[Unit]
+Description=LogServerD game log collector
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/var/lib/logserverd/spool
+
+[Service]
+Type=simple
+User=logserverd
+Group=logserverd
+WorkingDirectory=/var/lib/logserverd
+ExecStart=/usr/bin/dotnet /opt/logserverd/LogServerD.dll --config /etc/logserverd/appsettings.json
+EnvironmentFile=/etc/logserverd/logserverd.env
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=infinity
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+<p>이 예시는 <strong>미완료 저장 보존을 우선</strong>해 systemd 자동 강제 종료 시간을 무제한으로 둡니다. 디스크 IO가 멈추면 서비스 종료도 계속 기다릴 수 있으므로 중지 지연 경보와 수동 대응 담당자가 필요합니다. 조직 정책상 유한한 TimeoutStopSec을 쓰면 제한 초과 시 미완료 데이터 위험을 수용하고 사전에 스풀을 보존해야 합니다. 컨테이너·배포 에이전트·인스턴스 종료 제한도 별도로 확인하세요. <a href="https://github.com/systemd/systemd/blob/main/man/systemd.service.xml" target="_blank" rel="noopener noreferrer">systemd 종료 시간 설정 ↗</a>을 참고하세요.</p>
+<p>환경 파일에는 LOGSERVER_JWT_SECRET, LOGSERVER_MYSQL_CONNECTION_STRING, LOGSERVER_GAME_DB_CONNECTION_STRING, 필요 시 LOGSERVER_OPS_TOKEN을 넣습니다. 실제 키는 예제 문서에 적지 않으며 파일 권한을 제한합니다. systemd 환경 파일은 쉘 스크립트가 아니므로 export나 명령 치환을 사용하지 않습니다.</p>
+<div class="code-block"><div class="code-bar"><span>bash</span><button type="button" class="copy" data-code="code-50">복사</button></div><pre tabindex="0"><code id="code-50">sudo systemctl daemon-reload
+sudo systemctl enable --now logserverd
+sudo systemctl status logserverd
+sudo journalctl -u logserverd -n 100 --no-pager
+curl --fail http://127.0.0.1:8093/healthz
+curl --fail http://127.0.0.1:8093/readyz</code></pre></div>
+<p>이 명령은 가이드 예시이며 작성 과정에서 대상 서버에 실행하지 않았습니다.</p>
+<h3 id="guide-h49">6.3 HTTPS·ALB</h3>
+<p>권장 구성은 외부 HTTPS → ALB TLS 종료 → 제한된 내부 HTTP → Kestrel입니다.</p>
+<ul><li>ALB 뒤에서는 Kestrel 주소를 <code>http://*:8093</code> 등 인스턴스에서 수신 가능한 주소로 설정합니다.</li><li>인스턴스 보안 그룹은 해당 포트를 ALB에서만 접근하도록 제한합니다.</li><li>ALB Target Group에 인스턴스와 포트를 등록하고 HTTP GET /readyz, 성공 코드 200으로 헬스체크를 설정합니다. 단순 생존 확인은 /healthz입니다. /health는 구현돼 있지 않습니다.</li><li>모든 타깃이 비정상이면 ALB가 fail-open으로 요청을 보낼 수 있으므로 헬스체크만으로 차단을 보장하지 않습니다. <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html" target="_blank" rel="noopener noreferrer">AWS 헬스체크 문서 ↗</a></li><li>ops/status는 외부에 공개하지 말고 내부 접근과 운영 키로 제한합니다.</li><li>요청 타임아웃·등록 해제 지연은 앱 응답 대기와 종료 유예를 고려해 설정합니다. 원본 클라이언트 IP나 Forwarded Headers에 의존하는 기능을 추가할 때는 신뢰할 프록시 설정을 별도로 검토하세요.</li><li>익명 경로의 IP별 제한은 현재 연결 IP(ALB 노드 IP)를 봅니다. ALB 뒤에서는 4.5절의 프록시 주의대로 ForwardedHeaders를 구성하거나 anon_ip_*를 조정하세요.</li></ul>
+<p>직접 HTTPS를 제공하려면 Kestrel에 HTTPS Endpoint와 개인키 포함 PFX 인증서를 설정합니다. 로컬 개발 인증서를 운영 인증서로 사용하지 마세요. 인증서는 <a href="#guide-section-3">설정</a>의 HTTPS 예시를 사용하세요.</p>
+<h3 id="guide-h50">6.4 상태 확인과 알림</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">API</th><th scope="col">인증</th><th scope="col">용도</th></tr></thead><tbody><tr><td>GET /healthz</td><td>없음</td><td>프로세스 생존</td></tr><tr><td>GET /readyz</td><td>없음</td><td>현재 수신 가능 상태, 200/503</td></tr><tr><td>GET /ops/status</td><td>X-Ops-Token</td><td>상세 상태, 키 미설정 시 404</td></tr></tbody></table></div>
+<p>ops/status에서 확인할 항목:</p>
+<ul><li>stopping, ready, batchWorkerRunning</li><li>activeRequests, waitingRequests, queueCount</li><li>dbFailures, spoolFailures, workerFailures, diagnosticLoggingFailures</li><li>detachedDbOperations, lateDbCompletions, lateDbFailures</li><li>lastDbSuccessUnixMs, lastSpoolSuccessUnixMs, lastDbDurationMs</li><li>spool의 pendingFiles/pendingBytes/corruptFiles/blockedFiles/diskFreeBytes/sampledAt</li><li>anonymous의 ready/batchWorkerRunning/queueCount/activeRequests/waitingRequests/tenantsLoadedAt/enabledTenants/spool(익명 경로 전용 값. tenantsLoadedAt이 null이면 게임 목록을 한 번도 읽지 못해 익명 요청이 503입니다)</li></ul>
+<p>/readyz는 로그인 경로 기준입니다. 익명 경로 상태는 ops/status의 anonymous로 확인합니다.</p>
+<p>상태 API에는 운영 토큰을 URL 쿼리가 아닌 헤더로 보내세요. 상태 값은 프로세스 재시작 시 초기화되거나 주기 표본일 수 있습니다. DB 실패 후 spool 보관이 가능하면 ready가 true일 수 있고 디스크 부족이 즉시 반영되지 않을 수도 있습니다.</p>
+<p>권장 알림: 503 증가, 최근 저장 성공 중단, 스풀 적체 증가, corrupt/blocked 발생, 디스크 부족·inode 부족, 표본 시각 갱신 중단, detachedDbOperations 장기 지속, 배포 종료 지연. 외부 알림 연동은 수신 팀 작업입니다.</p>
+<h3 id="guide-h51">6.5 운영 로그와 스풀</h3>
+<p>운영 진단 로그는 logs/logserver.log이며 10MB마다 분리하고 백업 10개를 유지합니다. 로그 수준은 선택한 JSON의 Logging과 log4net.config 필터를 함께 적용합니다. 서버 ID·시각·오류 단계로 추적합니다.</p>
+<div class="code-block"><div class="code-bar"><span>text</span><button type="button" class="copy" data-code="code-51">복사</button></div><pre tabindex="0"><code id="code-51">spool/
+  .lock       프로세스 간 중복 소유 방지용 파일 잠금
+  pending/
+    *.tmp     기록 중 또는 미완료 파일
+    *.ready   복구 대상
+    *.done    DB 반영 후 정리 대상
+  corrupt/    체크섬·형식 손상 격리
+  blocked/    DB 데이터 오류 격리
+  anonymous/  익명 경로 전용 스풀(.lock·pending·corrupt·blocked 같은 구조, game_event_log_anon으로 복구)</code></pre></div>
+<ul><li>로그인 스풀은 anonymous 디렉터리를 훑지 않습니다. 파일을 다른 경로 디렉터리로 옮기면 읽기 검증(로그인 = 양수 user_id·anonId 없음, 익명 = user_id 0·anonId 있음)에서 corrupt로 격리되며 다른 테이블로 들어가지 않습니다. 기존 로그인 스풀 파일은 그대로 game_event_log로 복구됩니다.</li></ul>
+<ul><li>파일 하나당 직렬화 data 목표 상한은 16MiB, 읽기 상한은 128MiB입니다.</li><li>파일/체크섬을 임의로 수정하거나 확장자를 일괄 변경하지 마세요.</li><li>.lock 파일의 존재 자체가 실행 중임을 뜻하지는 않습니다. 활성 프로세스의 잠금을 우회하려고 파일을 삭제하지 마세요.</li><li>시작 및 주기 검사에서 정상 tmp를 ready로 승격하고 done을 정리합니다.</li><li>ready는 DB 저장 후 완료 표시·삭제합니다.</li><li>corrupt/blocked는 자동 삭제·자동 재처리하지 않습니다. 202를 받았던 데이터도 이후 격리되면 수동 확인이 필요합니다.</li><li>스풀 경로는 인스턴스마다 분리합니다. 여러 프로세스가 하나의 폴더를 동시에 복구하면 안 됩니다.</li></ul>
+<p>웹 테스트 도구의 운영 로그는 tools/LogTestClient/logs/testclient.log입니다. 서버·도구 모두 운영 로그에 JWT·비밀번호·payload 원문을 추가하지 않습니다.</p>
+<p>Linux 디스크 여유는 실제 spool_dir/pending 파일시스템 기준으로 확인합니다. 마운트가 의도한 영속 볼륨인지까지 보증하지는 않으므로 findmnt와 df 결과를 확인합니다. 주기 표본이 오래되면 sampledAt도 살펴보세요. inode·권한·읽기 전용 상태로 별도 실패할 수 있습니다.</p>
+<h3 id="guide-h52">6.6 장애 대응·서버 교체</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">현상</th><th scope="col">우선 확인</th></tr></thead><tbody><tr><td>시작 실패</td><td>선택한 설정 경로, DB 연결·권한, 스풀 권한, 포트 충돌, 인증서</td></tr><tr><td>HTTPS endpoint / No server certificate</td><td>Docker 설정의 Https 항목과 인증서 연결. 로컬 HTTP 예시는 2.4절 참고</td></tr><tr><td>Overriding address(es) / http://*:8080</td><td>기본 HTTP 포트와 Kestrel.Endpoints의 중복 설정 경고. 이미지에서 ASPNETCORE_HTTP_PORTS를 빈 값으로 지정하고 JSON으로 포트를 관리함. 경고가 보이면 Docker 이미지를 다시 빌드·재생성하고 Compose/실행 환경에 ASPNETCORE_URLS·ASPNETCORE_HTTP_PORTS·ASPNETCORE_HTTPS_PORTS가 별도로 지정됐는지 확인</td></tr><tr><td>SetUnixFileMode 거절 / 파일 접근 실패</td><td>호스트 폴더 존재, USER_ID/GROUP_ID, 폴더 소유권과 Linux 파일시스템 여부 확인. 서버를 root로 바꾸거나 오류를 무시하지 않음</td></tr><tr><td>Docker DB 연결 실패</td><td>연결한 JSON의 mysql.host·port. localhost는 서버 컨테이너 자신이며, 호스트 경유 시 MySQL 게시 포트 사용</td></tr><tr><td>401 / 403</td><td><a href="#guide-section-4">인증 계약</a>의 키·클레임·앱 ID</td></tr><tr><td>429 / server_busy</td><td><a href="#guide-section-3">제한값</a>, 전송 속도·진행/대기 요청 수</td></tr><tr><td>storage_unavailable</td><td>최근 저장 성공, DB 오류, 파일 쓰기 오류, 작업 지연</td></tr><tr><td>수락했지만 DB 조회 안 됨</td><td>게임/시간/ID 필터, 스풀 pending·corrupt·blocked</td></tr><tr><td>종료가 오래 걸림</td><td>진행 중 저장·파일 IO, 서비스 종료 유예, 격리 DB 작업</td></tr></tbody></table></div>
+<p>시작 실패는 파일·표준 오류에 기록하고 종료 코드 1을 반환합니다. 직접 배포 예제의 자동 재기동은 systemd가 담당합니다. Docker 예제는 restart: &quot;no&quot;라 자동 재기동하지 않으며 운영 시 별도 정책을 정해야 합니다. 오류 조사에는 시각·시간대·serverId·requestId/eventId·traceId·비밀값을 제거한 로그를 함께 기록하세요.</p>
+<h4 id="guide-h53">DB 장애</h4>
+<ol start="1"><li>로그, DB 연결·권한·용량, ops/status를 확인합니다.</li><li>spool 정책이면 새 로그가 파일에 보관되는지와 디스크 여유를 확인합니다.</li><li>DB 복구 후 주기 복구가 진행되고 pending이 줄어드는지 확인합니다.</li><li>eventId 대조로 반영을 확인합니다. 파일 개수 감소만으로 모든 데이터 정상 반영을 단정하지 않습니다.</li></ol>
+<h4 id="guide-h54">디스크 부족·파일 쓰기 실패</h4>
+<ol start="1"><li>신규 요청이 503을 받을 수 있음을 확인하고 운영 알림을 보냅니다.</li><li>볼륨·마운트·권한·inode·읽기 전용 상태를 확인합니다.</li><li>스풀을 삭제해 공간을 확보하지 마세요. 저장소 확장 또는 통제된 보존/이관을 수행합니다.</li><li>장애 해소 후 ready/저장 성공/복구 진행을 다시 확인합니다.</li></ol>
+<h4 id="guide-h55">corrupt / blocked</h4>
+<p>원본을 보존하고 원인을 먼저 해결합니다. blocked 파일은 DB 오류 원인을 해결한 후 서버를 정지하고 전체 스풀을 백업한 다음, 다른 파일과 겹치지 않는 고유한 .ready 이름으로 pending에 옮겨 재처리할 수 있습니다. 내용을 수정하면 data 체크섬도 재계산해야 하므로 직접 편집하지 않는 것을 원칙으로 합니다. corrupt 파일은 손상 원본을 보존하고 별도 분석해야 하며 무조건 ready로 바꾸지 않습니다. 복구 후 eventId별 DB 반영을 확인합니다.</p>
+<h4 id="guide-h56">서버 교체·축소·롤백</h4>
+<ol start="1"><li>ALB 등록 해제 등으로 새 트래픽을 줄이고 진행 중 요청을 정리합니다.</li><li>정상 종료 신호를 보내고 프로세스가 실제 종료됐는지 확인합니다.</li><li>종료 때 새로 생긴 스풀까지 포함해 <strong>전체 스풀 디렉터리를 보존</strong>합니다.</li><li>가능하면 같은 영속 볼륨을 후속 인스턴스 하나에 연결해 동일 경로에서 복구합니다. 원본 인스턴스는 동시에 실행하지 않습니다.</li><li>새 인스턴스에서 DB·스풀 복구·격리 파일을 확인한 뒤 이전 볼륨 폐기 여부를 결정합니다.</li><li>롤백은 이전 바이너리가 현재 DB/스풀 형식과 호환되는지 먼저 확인합니다.</li></ol>
+<p>ASG 축소나 EC2 삭제 시 볼륨도 함께 삭제되면 스풀은 사라집니다. 볼륨 보존 설정과 수동/자동 복구 책임자를 정하세요. 서버 ID가 바뀌어도 기존 파일 안의 ID와 순번은 유지됩니다.</p>
+<h3 id="guide-h57">6.7 서비스 전 확인</h3>
+<ul><li class="check-item"><span aria-label="확인 항목">□</span> 담당자·앱 ID·JWT 발급 계약·이벤트 스키마 확정</li><li class="check-item"><span aria-label="확인 항목">□</span> 전달본의 이전 비밀값 제거, 새 환경 비밀값 배치</li><li class="check-item"><span aria-label="확인 항목">□</span> DB 계정 권한·TLS·기존 테이블 호환성 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> GameApiCore 마이그레이션(app_tenants.anonymous_log_enabled) 선배포, 익명 허용 게임 지정</li><li class="check-item"><span aria-label="확인 항목">□</span> 익명 경로 IP 제한의 프록시 구성(ForwardedHeaders 또는 anon_ip_* 조정) 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> 실제 SDK의 HTTPS/인증/재전송 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> ALB 경로·보안 그룹·헬스체크 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> 영속 볼륨 마운트 및 인스턴스 삭제 시 보존 설정 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> 정상 요청의 수락 eventId와 DB 반영 대조</li><li class="check-item"><span aria-label="확인 항목">□</span> DB 장애 → 스풀 저장 → DB 복구 → 재반영 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> 정상 종료·재시작·배포 교체 후 스풀 복구 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> corrupt/blocked·디스크 부족·저장 지연 알림 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> 예상 부하 및 장시간 실행 검증, 실제 전송량 확인</li><li class="check-item"><span aria-label="확인 항목">□</span> 백업·보관 기간·복구 및 롤백 담당자 확정</li></ul>
+<p>회귀 테스트 통과와 운영 환경 검증은 별개입니다. Aurora 장애 전환, Linux/EBS 전원 장애, 볼륨 유실, 장시간 최대 부하는 대상 환경에서 확인해야 합니다. 로컬 부하 도구가 목표 속도를 달성하지 못한 결과를 서버 최대 성능으로 해석하지 마세요.</p>
+<p>이 문서의 명령은 절차 예시이며 문서 정리 과정에서 운영 서버 설치·배포·장애 주입을 실행하지 않았습니다.</p></article><footer>통합 원본: docs/guide.md. 수정 후 node tools/build-guide.mjs로 다시 생성하세요. 실제 설정 파일·토큰·운영 데이터는 포함하지 않습니다.</footer></main></div>
+<script>
+document.getElementById('print').addEventListener('click',()=>window.print());
+document.getElementById('menu').addEventListener('click',function(){const open=document.getElementById('toc').classList.toggle('open');this.setAttribute('aria-expanded',String(open));});
+document.querySelectorAll('.copy').forEach(button=>button.addEventListener('click',async()=>{
+const code=document.getElementById(button.dataset.code);let success=false;
+try{if(navigator.clipboard){await navigator.clipboard.writeText(code.textContent);success=true;}}catch{}
+if(!success){const area=document.createElement('textarea');area.value=code.textContent;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{success=document.execCommand('copy');}catch{}area.remove();button.focus();}
+document.getElementById('status').textContent=success?'코드를 복사했습니다. 실제 환경에 맞는 경로와 값을 확인한 뒤 사용하세요.':'자동 복사가 제한되었습니다. 코드 내용을 직접 선택하여 복사하세요.';
+if(!success){const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);}
+button.textContent=success?'복사됨':'직접 복사';setTimeout(()=>button.textContent='복사',1800);
+}));
+</script></body></html>

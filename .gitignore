@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+.vs/
+/appsettings.json
+spool/
+publish/
+*.user
+*.log
+*.pfx
+/appsettings.dev.json
+.config-backup/
+spool-dev/
+/deploy/appsettings.docker.json
+/deploy/docker.env
+/docker-data/
+/deploy/appsettings.docker.local.json*
